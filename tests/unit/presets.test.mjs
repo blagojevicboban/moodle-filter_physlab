@@ -109,7 +109,7 @@ test('expand: preset settings under the scenario, unknown and foreign presets re
     assert.equal(expand({schema: 'physlab-v1', module: 'energy', preset: 'braking'}), null);
     assert.equal(expand({schema: 'physlab-v1', module: 'kinematics', preset: 'nothing'}), null);
     assert.equal(expand({schema: 'physlab-v1', module: 'kinematics', sim: 'nothing'}), null);
-    assert.equal(expand({schema: 'physlab-v1', module: 'optics'}), null);
+    assert.equal(expand({schema: 'physlab-v1', module: 'nothing'}), null);
     assert.equal(expand({schema: 'physlab-v1', module: 'dynamics'}).simId, 'slope');
     assert.equal(presetById('lab-reaction-time').mode, 'lab');
 });

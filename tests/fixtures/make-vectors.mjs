@@ -34,6 +34,7 @@ import {SIMS as thermal, freezerStep} from '../../amd/src/modules/thermal.js';
 import {SIMS as gravity, RULER, reactionTime} from '../../amd/src/modules/gravity.js';
 import {SIMS as magnetism} from '../../amd/src/modules/magnetism.js';
 import {SIMS as oscillations} from '../../amd/src/modules/oscillations.js';
+import {SIMS as optics} from '../../amd/src/modules/optics.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -178,6 +179,13 @@ export const labVectors = () => {
         const sim = oscillations.pendulum_g;
         const rows = [0.3, 0.6, 0.9, 1.2, 1.5, 2].map((L) => measure(sim, sim.init({L}, rng), {L}, rng));
         add('lab-g-pendulum', seed, sim, rows, {});
+    });
+    [9, 2468].forEach((seed) => {
+        const rng = createRng(seed);
+        const sim = optics.laser;
+        const state = sim.init({Lwall: 1}, rng);
+        const rows = [1, 2, 3.5, 5, 7, 8.5, 10].map((Lwall) => measure(sim, state, {Lwall}, rng));
+        add('lab-laser-divergence', seed, sim, rows, {}, {theta: state.theta});
     });
     return cases;
 };

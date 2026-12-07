@@ -1,0 +1,317 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Light and optics (grade 2): refraction and total reflection, plane and curved mirrors, thin lenses with their ray
+ * diagrams, and the laboratory exercise II-3 (the angular divergence of a laser beam).
+ *
+ * @module     filter_physlab/modules/optics
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import {COLORS, disc, label, line, formatNumber} from '../ui/draw';
+import {linearFit} from '../engine/fit';
+import {reading} from '../engine/noise';
+import {range, select, deg} from './common';
+
+/** Speed of light in vacuum, m/s. */
+export const LIGHT_SPEED = 2.998e8;
+
+/**
+ * Refraction of a ray from a medium 1 into a medium 2 (Snell's law).
+ *
+ * @param {{n1: number, n2: number, incidence: number}} p angle of incidence in degrees
+ * @returns {{theta2: number, critical: number, vlight: number, total: boolean}} angle of refraction in degrees (NaN with
+ *     total reflection), the critical angle (NaN when the light goes into a thinner medium), speed in medium 2 in km/s
+ */
+export const refract = (p) => {
+    const s = p.n1 * Math.sin(deg(p.incidence)) / p.n2;
+    const total = s > 1;
+    return {
+        theta2: total ? NaN : Math.asin(s) * 180 / Math.PI,
+        critical: p.n1 > p.n2 ? Math.asin(p.n2 / p.n1) * 180 / Math.PI : NaN,
+        vlight: LIGHT_SPEED / p.n2 / 1000,
+        total,
+    };
+};
+
+const refraction = {
+    params: [
+        range('n1', 1, 2.5, 0.01, 1.5, ''),
+        range('n2', 1, 2.5, 0.01, 1, ''),
+        range('incidence', 0, 89, 1, 30, '°'),
+    ],
+    world: () => ({xmin: -1.6, xmax: 1.6, ymin: -1, ymax: 1}),
+    init: () => ({t: 0}),
+    values: (s, p) => refract(p),
+    readouts: [{id: 'theta2', unit: '°'}, {id: 'critical', unit: '°'}, {id: 'vlight', unit: 'km/s'}],
+    graphs: [],
+    statuses: ['status_total'],
+    status: (s, p) => (refract(p).total ? 'status_total' : null),
+    draw: (ctx, view, s, p, v) => {
+        const a = deg(p.incidence);
+        ctx.save();
+        ctx.fillStyle = `rgba(63, 114, 175, ${0.08 + 0.12 * (p.n2 - 1)})`;
+        ctx.fillRect(view.X(-1.6), view.Y(0), view.S(3.2), view.S(1));
+        ctx.fillStyle = `rgba(63, 114, 175, ${0.08 + 0.12 * (p.n1 - 1)})`;
+        ctx.fillRect(view.X(-1.6), view.Y(1), view.S(3.2), view.S(1));
+        ctx.restore();
+        line(ctx, [view.X(-1.6), view.Y(0), view.X(1.6), view.Y(0)], COLORS.ink, 2);
+        line(ctx, [view.X(0), view.Y(-0.95), view.X(0), view.Y(0.95)], COLORS.muted, 1, [4, 4]);
+        // The incident ray comes from the upper left, the reflected one leaves to the upper right.
+        line(ctx, [view.X(-0.95 * Math.sin(a)), view.Y(0.95 * Math.cos(a)), view.X(0), view.Y(0)], COLORS.acceleration, 2.5);
+        line(ctx, [view.X(0), view.Y(0), view.X(0.95 * Math.sin(a)), view.Y(0.95 * Math.cos(a))], COLORS.acceleration,
+            v.total ? 2.5 : 1, v.total ? [] : [5, 4]);
+        if (!v.total) {
+            const b = deg(v.theta2);
+            line(ctx, [view.X(0), view.Y(0), view.X(0.95 * Math.sin(b)), view.Y(-0.95 * Math.cos(b))], COLORS.velocity, 2.5);
+            label(ctx, `${formatNumber(v.theta2, 3)}°`, view.X(0.1), view.Y(-0.5), {size: 12, color: COLORS.velocity});
+        }
+        label(ctx, `${formatNumber(p.incidence, 3)}°`, view.X(-0.55), view.Y(0.45), {size: 12, color: COLORS.acceleration});
+        label(ctx, `n₁ = ${formatNumber(p.n1, 3)}`, view.X(-1.55), view.Y(0.9), {size: 12});
+        label(ctx, `n₂ = ${formatNumber(p.n2, 3)}`, view.X(-1.55), view.Y(-0.9), {size: 12});
+    },
+};
+
+/** The size of the object of the mirror and lens scenes in metres. */
+export const OBJECT_HEIGHT = 0.5;
+
+/**
+ * The image of a thin lens or a spherical mirror: 1/f = 1/d + 1/di. A positive di is a real image, a negative one a
+ * virtual image; f is negative for a diverging lens and a convex mirror, infinite for a plane mirror.
+ *
+ * @param {number} d distance of the object in metres
+ * @param {number} f focal length in metres
+ * @returns {{di: number, m: number}} image distance and magnification (NaN for the image at infinity)
+ */
+export const thinImage = (d, f) => {
+    if (!Number.isFinite(f)) {
+        return {di: -d, m: 1};
+    }
+    if (Math.abs(d - f) < 1e-9) {
+        return {di: NaN, m: NaN};
+    }
+    const di = d * f / (d - f);
+    return {di, m: -di / d};
+};
+
+/**
+ * The two principal rays from the tip of the object to the image, with the dashed extensions of a virtual image.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {Object} view
+ * @param {number} d distance of the object
+ * @param {{di: number, m: number}} image
+ * @param {number} side -1 for a mirror (the light returns to the left), 1 for a lens (it goes on to the right)
+ */
+const drawRays = (ctx, view, d, image, side) => {
+    const tip = [-d, OBJECT_HEIGHT];
+    line(ctx, [view.X(-d), view.Y(0), view.X(-d), view.Y(OBJECT_HEIGHT)], COLORS.body2, 4);
+    disc(ctx, view.X(-d), view.Y(OBJECT_HEIGHT), 4, COLORS.body2);
+    if (!Number.isFinite(image.di)) {
+        return;
+    }
+    const xi = side * image.di;
+    const hi = image.m * OBJECT_HEIGHT;
+    const real = xi * side > 0;
+    line(ctx, [view.X(xi), view.Y(0), view.X(xi), view.Y(hi)], real ? COLORS.potential : COLORS.muted, 4, real ? [] : [4, 3]);
+    [OBJECT_HEIGHT, 0].forEach((y) => {
+        line(ctx, [view.X(tip[0]), view.Y(tip[1]), view.X(0), view.Y(y)], COLORS.velocity, 1.5);
+        if (real) {
+            line(ctx, [view.X(0), view.Y(y), view.X(xi), view.Y(hi)], COLORS.velocity, 1.5);
+        } else {
+            // A virtual image: the ray goes on diverging, and its extension backwards meets the others at the image.
+            const k = Math.min(3.3 / Math.max(Math.abs(xi), 1e-6), 1.2 / Math.max(Math.abs(y - hi), 1e-6));
+            line(ctx, [view.X(0), view.Y(y), view.X(-k * xi), view.Y(y + k * (y - hi))], COLORS.velocity, 1.5);
+            line(ctx, [view.X(0), view.Y(y), view.X(xi), view.Y(hi)], COLORS.muted, 1, [4, 3]);
+        }
+    });
+};
+
+/**
+ * Describe the image: real, virtual or at infinity.
+ *
+ * @param {{di: number}} image
+ * @returns {string} the string key
+ */
+const imageStatus = (image) => {
+    if (!Number.isFinite(image.di)) {
+        return 'status_infinity';
+    }
+    return image.di > 0 ? 'status_real' : 'status_virtual';
+};
+
+/**
+ * A mirror or a lens drawn at x = 0 with its axis and focal points.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {Object} view
+ * @param {boolean} lens true for a lens
+ * @param {number} f focal length
+ */
+const drawElement = (ctx, view, lens, f) => {
+    line(ctx, [view.X(-3.3), view.Y(0), view.X(3.3), view.Y(0)], COLORS.grid, 1);
+    line(ctx, [view.X(0), view.Y(-1.2), view.X(0), view.Y(1.2)], COLORS.ink, lens ? 2 : 4);
+    // The focal points: both sides of a lens, in front of a concave mirror.
+    let points = [];
+    if (lens) {
+        points = [f, -f];
+    } else if (Number.isFinite(f)) {
+        points = [-f];
+    }
+    points.forEach((x) => {
+        disc(ctx, view.X(x), view.Y(0), 3, COLORS.ink);
+        label(ctx, 'F', view.X(x), view.Y(0.12), {align: 'center', size: 11, baseline: 'bottom'});
+    });
+};
+
+/**
+ * The signed focal length of a mirror: infinite for a plane one, negative for a convex one.
+ *
+ * @param {{shape: string, focal: number}} p
+ * @returns {number}
+ */
+export const mirrorFocal = (p) => {
+    if (p.shape === 'plane') {
+        return Infinity;
+    }
+    return p.shape === 'convex' ? -p.focal : p.focal;
+};
+
+const mirror = {
+    params: [
+        select('shape', ['plane', 'concave', 'convex'], 'concave'),
+        range('focal', 0.2, 1, 0.05, 0.6, 'm'),
+        range('dobj', 0.1, 3, 0.05, 1.8, 'm'),
+    ],
+    world: () => ({xmin: -3.3, xmax: 3.3, ymin: -1.3, ymax: 1.3}),
+    init: () => ({t: 0}),
+    values: (s, p) => {
+        const image = thinImage(p.dobj, mirrorFocal(p));
+        return {di: image.di, m: image.m};
+    },
+    readouts: [{id: 'di', unit: 'm'}, {id: 'm', unit: ''}],
+    graphs: [],
+    statuses: ['status_real', 'status_virtual', 'status_infinity'],
+    status: (s, p) => imageStatus(thinImage(p.dobj, mirrorFocal(p))),
+    draw: (ctx, view, s, p) => {
+        const f = mirrorFocal(p);
+        drawElement(ctx, view, false, p.shape === 'concave' ? p.focal : NaN);
+        drawRays(ctx, view, p.dobj, thinImage(p.dobj, f), -1);
+        label(ctx, 'd = ' + formatNumber(p.dobj, 3) + ' m', view.X(-p.dobj), view.Y(-0.8), {align: 'center', size: 12});
+    },
+};
+
+const lens = {
+    params: [
+        select('shape', ['converging', 'diverging'], 'converging'),
+        range('focal', 0.2, 1, 0.05, 0.6, 'm'),
+        range('dobj', 0.1, 3, 0.05, 1.8, 'm'),
+    ],
+    world: () => ({xmin: -3.3, xmax: 3.3, ymin: -1.3, ymax: 1.3}),
+    init: () => ({t: 0}),
+    values: (s, p) => {
+        const image = thinImage(p.dobj, p.shape === 'diverging' ? -p.focal : p.focal);
+        return {di: image.di, m: image.m};
+    },
+    readouts: [{id: 'di', unit: 'm'}, {id: 'm', unit: ''}],
+    graphs: [],
+    statuses: ['status_real', 'status_virtual', 'status_infinity'],
+    status: (s, p) => imageStatus(thinImage(p.dobj, p.shape === 'diverging' ? -p.focal : p.focal)),
+    draw: (ctx, view, s, p) => {
+        drawElement(ctx, view, true, p.focal);
+        drawRays(ctx, view, p.dobj, thinImage(p.dobj, p.shape === 'diverging' ? -p.focal : p.focal), 1);
+        label(ctx, 'd = ' + formatNumber(p.dobj, 3) + ' m', view.X(-p.dobj), view.Y(-0.8), {align: 'center', size: 12});
+    },
+};
+
+/** Exercise II-3: the diameter of the spot of the laser on a wall at a distance, and the instruments. */
+export const LASER = {d0: 1, thetaMin: 0.8, thetaRange: 0.6, ruler: {sd: 0.01, resolution: 0.01},
+    caliper: {sd: 0.3, resolution: 0.5}};
+
+/**
+ * The diameter of the spot of the beam at a distance: D = D0 + θ L.
+ *
+ * @param {number} theta divergence in mrad
+ * @param {number} L distance in metres
+ * @returns {number} millimetres
+ */
+export const spotDiameter = (theta, L) => LASER.d0 + theta * L;
+
+/**
+ * One measurement of exercise II-3: the distance on the ruler and the diameter of the spot on the caliper.
+ *
+ * @param {Object} rng
+ * @param {number} theta hidden divergence of the student's laser in mrad
+ * @param {number} L true distance in metres
+ * @returns {{Lwall: number, D: number}}
+ */
+export const spotMeasurement = (rng, theta, L) => ({
+    Lwall: reading(rng, L, LASER.ruler),
+    D: reading(rng, spotDiameter(theta, L), LASER.caliper),
+});
+
+const laser = {
+    params: [range('Lwall', 1, 10, 0.5, 3, 'm')],
+    world: () => ({xmin: 0, xmax: 12, ymin: -5, ymax: 2.5}),
+    // Each student's laser has its own divergence, between 0.8 and 1.4 mrad.
+    init: (p, rng) => ({t: 0, theta: LASER.thetaMin + LASER.thetaRange * rng.next()}),
+    values: (s, p) => ({Lwall: p.Lwall, D: spotDiameter(s.theta, p.Lwall)}),
+    readouts: [{id: 'Lwall', unit: 'm'}, {id: 'D', unit: 'mm'}],
+    actions: [{id: 'measure', run: (s, p, rng) => ({state: s, row: spotMeasurement(rng, s.theta, p.Lwall)})}],
+    table: {
+        columns: [{id: 'Lwall', unit: 'm'}, {id: 'D', unit: 'mm'}],
+        summaryIds: ['thetafit', 'thetaerr'],
+        summary: (rows) => {
+            const fit = linearFit(rows.map((r) => r.Lwall), rows.map((r) => r.D));
+            return fit && fit.slope > 0 ? [{id: 'thetafit', value: fit.slope, unit: 'mrad'},
+                {id: 'thetaerr', value: fit.slopeError, unit: 'mrad'}] : [];
+        },
+    },
+    graphs: [{x: 'Lwall', y: ['D'], from: 'table', fit: 'linear'}],
+    draw: (ctx, view, s, p, v) => {
+        // The laser on the left, the beam (its opening exaggerated 150 times) and the wall at the chosen distance.
+        const x1 = 1 + p.Lwall;
+        const half = (LASER.d0 + s.theta * p.Lwall) / 2000 * 150;
+        ctx.save();
+        ctx.fillStyle = 'rgba(198, 40, 40, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(view.X(1), view.Y(0.01));
+        ctx.lineTo(view.X(x1), view.Y(half));
+        ctx.lineTo(view.X(x1), view.Y(-half));
+        ctx.lineTo(view.X(1), view.Y(-0.01));
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = COLORS.ink;
+        ctx.fillRect(view.X(0.2), view.Y(0.2), view.S(0.8), view.S(0.4));
+        ctx.restore();
+        line(ctx, [view.X(x1), view.Y(-2.3), view.X(x1), view.Y(2.3)], COLORS.ink, 4);
+        label(ctx, `L = ${formatNumber(p.Lwall, 3)} m`, view.X(x1 / 2 + 0.5), view.Y(-1.9), {align: 'center', size: 12});
+        // The spot on the wall, to scale in a window on the right: a 5 mm ruler grid.
+        const cx = view.X(6);
+        const cy = view.Y(-3.6);
+        const r = view.S(1.2);
+        disc(ctx, cx, cy, r, '#fff');
+        const spot = Math.min(v.D / 2 / 12.5, 1) * r;
+        disc(ctx, cx, cy, spot, 'rgba(198, 40, 40, 0.75)');
+        [-10, -5, 0, 5, 10].forEach((mm) => line(ctx, [cx + mm / 12.5 * r, cy - 4, cx + mm / 12.5 * r, cy + 4], COLORS.muted, 1));
+        line(ctx, [cx - r, cy, cx + r, cy], COLORS.muted, 1);
+        label(ctx, '5 mm', cx + 5 / 12.5 * r, cy + 16, {align: 'center', size: 10});
+    },
+};
+
+/** The simulations of the module, by id; the first is the default. */
+export const SIMS = {refraction, mirror, lens, laser};

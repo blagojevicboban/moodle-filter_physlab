@@ -12,7 +12,8 @@ Jedna faza = jedan PR; merge i tag radi održavalac.
   preseta (čeka odgovor na pitanje 1), preset za prvi i drugi princip termodinamike.
 - [ ] **P3** — `tiny_physlab`: modal sa filtrom razred → tema → preset, parametri i režim.
 - [ ] **P4** — `qtype_physlab`: `numeric` sa per-student parametrima, `lab_table`/`lab_result`, `graph_read`, `poe`.
-- [ ] **P5** — II razred: `magnetism`, `oscillations`, `waves`, `optics`, `quantum`, `nuclear`, `astro`; vežbe II‑1 – II‑3.
+- [x] **P5** — II razred: `magnetism`, `oscillations`, `waves` (0.5.0), `optics`, `quantum`, `nuclear`, `astro` (0.6.0); vežbe II‑1 – II‑3.
+  Ostalo: `qtype_physlab` da bira nove POE vežbe i laboratorijsku vežbu II‑3 (vektori su u `lab-vectors.json`).
 - [ ] **P6** — `graph_draw` i `fbd`.
 - [ ] **P7** — prevodi, README, screenshotovi, demo kurs „Fizika I i II”, Moodle Plugins direktorijum.
 

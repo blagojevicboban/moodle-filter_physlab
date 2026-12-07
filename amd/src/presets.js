@@ -33,10 +33,14 @@ import {SIMS as electrostatics} from './modules/electrostatics';
 import {SIMS as magnetism} from './modules/magnetism';
 import {SIMS as oscillations} from './modules/oscillations';
 import {SIMS as waves} from './modules/waves';
+import {SIMS as optics} from './modules/optics';
+import {SIMS as quantum} from './modules/quantum';
+import {SIMS as nuclear} from './modules/nuclear';
+import {SIMS as astro} from './modules/astro';
 
-/** The simulations by module. Modules of later phases are missing. */
+/** The simulations by module. */
 export const MODULE_SIMS = {measure, kinematics, dynamics, energy, gravity, fluids, thermal, electrostatics, magnetism,
-    oscillations, waves};
+    oscillations, waves, optics, quantum, nuclear, astro};
 
 /**
  * The ready exercises: module, simulation, mode, parameters, number of hints, and for poe the number of options and
@@ -120,6 +124,25 @@ export const PRESETS = [
     {id: 'sound-tone', module: 'waves', sim: 'sound', mode: 'sandbox', hints: 2},
     {id: 'doppler', module: 'waves', sim: 'doppler', mode: 'sandbox', hints: 2},
     {id: 'noise-level', module: 'waves', sim: 'noise', mode: 'sandbox', hints: 2},
+    {id: 'refraction', module: 'optics', sim: 'refraction', mode: 'sandbox', params: {n1: 1, n2: 1.5, incidence: 40}, hints: 2},
+    {id: 'total-reflection', module: 'optics', sim: 'refraction', mode: 'sandbox', params: {n1: 1.5, n2: 1, incidence: 30},
+        hints: 2},
+    {id: 'plane-mirror', module: 'optics', sim: 'mirror', mode: 'sandbox', params: {shape: 'plane'}, hints: 2},
+    {id: 'curved-mirror', module: 'optics', sim: 'mirror', mode: 'sandbox', params: {shape: 'concave'}, hints: 2},
+    {id: 'thin-lens', module: 'optics', sim: 'lens', mode: 'sandbox', hints: 2},
+    {id: 'magnifying-glass', module: 'optics', sim: 'lens', mode: 'sandbox', params: {focal: 0.6, dobj: 0.4}, hints: 2},
+    {id: 'lab-laser-divergence', module: 'optics', sim: 'laser', mode: 'lab', hints: 2},
+    {id: 'photoelectric-effect', module: 'quantum', sim: 'photo', mode: 'sandbox', hints: 2},
+    {id: 'hydrogen-spectrum', module: 'quantum', sim: 'bohr', mode: 'sandbox', hints: 2},
+    {id: 'half-life', module: 'nuclear', sim: 'decay', mode: 'sandbox', hints: 2},
+    {id: 'half-life-prediction', module: 'nuclear', sim: 'decay', mode: 'poe', params: {T12: 2},
+        poe: {options: 3, answer: 2}, hints: 1},
+    {id: 'radiation-shielding', module: 'nuclear', sim: 'shield', mode: 'sandbox', hints: 2},
+    {id: 'alpha-paper', module: 'nuclear', sim: 'shield', mode: 'sandbox',
+        params: {radiation: 'alpha', material: 'paper', thickness: 0.5}, hints: 2},
+    {id: 'kepler-laws', module: 'astro', sim: 'kepler', mode: 'sandbox', hints: 2},
+    {id: 'solar-system-model', module: 'astro', sim: 'solar', mode: 'sandbox', hints: 2},
+    {id: 'hubble-law', module: 'astro', sim: 'expansion', mode: 'sandbox', hints: 2},
 ];
 
 /**

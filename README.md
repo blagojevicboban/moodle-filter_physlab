@@ -8,10 +8,11 @@ eight laboratory exercises of the curriculum.
 PhysLab is a family of three plugins: `filter_physlab` (this one: the simulations), `tiny_physlab` (a TinyMCE button
 that inserts exercises) and `qtype_physlab` (quiz questions graded on the server).
 
-**Status: 0.5.0 alpha (phase 5a).** Grade 1: units and measurement, kinematics, dynamics, energy and gravitation,
+**Status: 0.6.0 alpha (phase 5b).** Grade 1: units and measurement, kinematics, dynamics, energy and gravitation,
 fluids, heat and electrostatics, with live graphs, the predict-observe-explain step and the five laboratory exercises of
-the first grade. Grade 2: electromagnetism, oscillations, and waves and sound, with laboratory exercises II-1 and II-2.
-Exercises of the other modules (optics, the microworld, astronomy) show their title, grade and topic and say that their module comes in a later version.
+the first grade. Grade 2: electromagnetism, oscillations, waves and sound, optics (refraction, mirrors, lenses), photons and atoms,
+radioactive decay and shielding, and astronomy (Kepler's laws, the Solar System in a model, Hubble's law), with all
+three laboratory exercises II-1, II-2 and II-3.
 
 An exercise has a scene, controls for its parameters, run, pause, step and reset with a speed, readouts, live graphs
 (x-t, v-t, a-t, energies, T-Q) and, in the laboratory exercises, a table of measurements with mean, standard deviation
@@ -34,6 +35,10 @@ Ready exercises (`data-preset`):
 | `magnetism` | `magnet-field`, `oersted`, `electromagnet`, `charged-particle`, `electric-motor`, `motor-commutator` (poe), `faraday-induction`, `induction-speed` (poe), `ac-generator`, `dc-generator`, `transformer`, `power-transmission`, `lab-tangent-galvanometer` (exercise II-1) |
 | `oscillations` | `spring-oscillator`, `spring-period` (poe), `pendulum-period` (poe), `resonance`, `lab-g-pendulum` (exercise II-2) |
 | `waves` | `wave-types`, `sound-tone` (plays the tone with Web Audio), `doppler`, `noise-level` |
+| `optics` | `refraction`, `total-reflection`, `plane-mirror`, `curved-mirror`, `thin-lens`, `magnifying-glass`, `lab-laser-divergence` (exercise II-3) |
+| `quantum` | `photoelectric-effect`, `hydrogen-spectrum` |
+| `nuclear` | `half-life`, `half-life-prediction` (poe), `radiation-shielding`, `alpha-paper` |
+| `astro` | `kepler-laws`, `solar-system-model`, `hubble-law` |
 
 Code:
 

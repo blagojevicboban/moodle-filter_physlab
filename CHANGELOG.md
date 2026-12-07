@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+- 0.6.0, phase 5b, grade 2 optics, the microworld and astronomy: the modules `optics` (refraction with total
+  reflection, plane and curved mirrors and thin lenses with ray diagrams, and laboratory exercise II-3, the divergence
+  of a laser beam: each seed hides its own angle from 0.8 to 1.4 mrad, the slope of the spot diameter against the
+  distance gives it), `quantum` (the photoelectric effect with four metals, the levels of the hydrogen atom with the
+  line in the visible spectrum), `nuclear` (decay of 200 nuclei with the half-life, a predict-observe-explain exercise,
+  shielding of alpha, beta and gamma radiation by paper, aluminium and lead) and `astro` (an elliptical orbit with the
+  area swept in equal times, the Solar System in a model of any size of the Sun, Hubble's law with the red shift) with
+  16 presets (82 in all). The test vectors of the laboratory exercises (`lab-vectors.json`) include II-3.
+
 ## 0.5.0
 
 - 0.5.0, phase 5a, grade 2 electromagnetism, oscillations and waves: the modules `magnetism` (the field of a magnet, a
