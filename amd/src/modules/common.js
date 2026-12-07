@@ -21,7 +21,8 @@
  * - world(p): the box of the scene in metres; init(p, rng): the first state, with t;
  * - step(s, p, dt, now): the next state (omitted for a static tool, which is redrawn when a control changes);
  * - done(s, p): true when a run is over; values(s, p): the numbers of the state by id;
- * - readouts, graphs, table, actions: what the workspace shows and the buttons of the tool;
+ * - readouts, graphs, table, actions: what the workspace shows and the buttons of the tool (a readout or a column with
+ *   whole: true is a count, shown without decimals);
  * - draw(ctx, view, s, p, values): the scene.
  * Labels come from the language strings: param_<id>, q_<id> for quantities, opt_<param>_<value>, action_<id>.
  *

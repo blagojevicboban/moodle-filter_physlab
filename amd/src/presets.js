@@ -30,9 +30,13 @@ import {SIMS as gravity} from './modules/gravity';
 import {SIMS as fluids} from './modules/fluids';
 import {SIMS as thermal} from './modules/thermal';
 import {SIMS as electrostatics} from './modules/electrostatics';
+import {SIMS as magnetism} from './modules/magnetism';
+import {SIMS as oscillations} from './modules/oscillations';
+import {SIMS as waves} from './modules/waves';
 
 /** The simulations by module. Modules of later phases are missing. */
-export const MODULE_SIMS = {measure, kinematics, dynamics, energy, gravity, fluids, thermal, electrostatics};
+export const MODULE_SIMS = {measure, kinematics, dynamics, energy, gravity, fluids, thermal, electrostatics, magnetism,
+    oscillations, waves};
 
 /**
  * The ready exercises: module, simulation, mode, parameters, number of hints, and for poe the number of options and
@@ -90,6 +94,32 @@ export const PRESETS = [
     {id: 'electroscope', module: 'electrostatics', sim: 'electroscope', mode: 'sandbox', hints: 2},
     {id: 'lightning-rod', module: 'electrostatics', sim: 'point', mode: 'sandbox', hints: 2},
     {id: 'lab-ohm', module: 'electrostatics', sim: 'ohm', mode: 'lab', hints: 2},
+    {id: 'magnet-field', module: 'magnetism', sim: 'field', mode: 'sandbox', params: {source: 'bar'}, hints: 2},
+    {id: 'oersted', module: 'magnetism', sim: 'field', mode: 'sandbox', params: {source: 'wire', I: 0}, hints: 2},
+    {id: 'electromagnet', module: 'magnetism', sim: 'electromagnet', mode: 'sandbox', hints: 2},
+    {id: 'charged-particle', module: 'magnetism', sim: 'particle', mode: 'sandbox', hints: 2},
+    {id: 'electric-motor', module: 'magnetism', sim: 'motor', mode: 'sandbox', hints: 2},
+    {id: 'motor-commutator', module: 'magnetism', sim: 'motor', mode: 'poe', params: {commutator: false},
+        poe: {options: 3, answer: 2}, hints: 1},
+    {id: 'faraday-induction', module: 'magnetism', sim: 'induction', mode: 'sandbox', hints: 2},
+    {id: 'induction-speed', module: 'magnetism', sim: 'induction', mode: 'poe', params: {vm: 0.4},
+        poe: {options: 3, answer: 2}, hints: 1},
+    {id: 'ac-generator', module: 'magnetism', sim: 'generator', mode: 'sandbox', hints: 2},
+    {id: 'dc-generator', module: 'magnetism', sim: 'generator', mode: 'sandbox', params: {commutator: true}, hints: 2},
+    {id: 'transformer', module: 'magnetism', sim: 'transformer', mode: 'sandbox', hints: 2},
+    {id: 'power-transmission', module: 'magnetism', sim: 'transmission', mode: 'sandbox', hints: 2},
+    {id: 'lab-tangent-galvanometer', module: 'magnetism', sim: 'tangent', mode: 'lab', hints: 2},
+    {id: 'spring-oscillator', module: 'oscillations', sim: 'spring', mode: 'sandbox', hints: 2},
+    {id: 'spring-period', module: 'oscillations', sim: 'spring', mode: 'poe', params: {m: 2, k: 20},
+        poe: {options: 3, answer: 2}, hints: 1},
+    {id: 'pendulum-period', module: 'oscillations', sim: 'pendulum', mode: 'poe', params: {m: 2},
+        poe: {options: 3, answer: 2}, hints: 1},
+    {id: 'resonance', module: 'oscillations', sim: 'resonance', mode: 'sandbox', hints: 2},
+    {id: 'lab-g-pendulum', module: 'oscillations', sim: 'pendulum_g', mode: 'lab', hints: 2},
+    {id: 'wave-types', module: 'waves', sim: 'wave', mode: 'sandbox', hints: 2},
+    {id: 'sound-tone', module: 'waves', sim: 'sound', mode: 'sandbox', hints: 2},
+    {id: 'doppler', module: 'waves', sim: 'doppler', mode: 'sandbox', hints: 2},
+    {id: 'noise-level', module: 'waves', sim: 'noise', mode: 'sandbox', hints: 2},
 ];
 
 /**

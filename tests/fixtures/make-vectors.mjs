@@ -32,6 +32,8 @@ import {SIMS as electro} from '../../amd/src/modules/electrostatics.js';
 import {SIMS as energy} from '../../amd/src/modules/energy.js';
 import {SIMS as thermal, freezerStep} from '../../amd/src/modules/thermal.js';
 import {SIMS as gravity, RULER, reactionTime} from '../../amd/src/modules/gravity.js';
+import {SIMS as magnetism} from '../../amd/src/modules/magnetism.js';
+import {SIMS as oscillations} from '../../amd/src/modules/oscillations.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -162,6 +164,20 @@ export const labVectors = () => {
             return {d, t: reactionTime(d)};
         });
         add('lab-reaction-time', seed, gravity.reaction, rows, {});
+    });
+    [4, 1234].forEach((seed) => {
+        const rng = createRng(seed);
+        const sim = magnetism.tangent;
+        const state = sim.init({N: 5, I: 0}, rng);
+        const rows = [[5, 0.1], [5, 0.2], [5, 0.3], [5, 0.5], [10, 0.3], [10, 0.4], [20, 0.25]]
+            .map(([N, I]) => measure(sim, state, {N, I}, rng));
+        add('lab-tangent-galvanometer', seed, sim, rows, {}, {Bh: state.Bh});
+    });
+    [6, 500].forEach((seed) => {
+        const rng = createRng(seed);
+        const sim = oscillations.pendulum_g;
+        const rows = [0.3, 0.6, 0.9, 1.2, 1.5, 2].map((L) => measure(sim, sim.init({L}, rng), {L}, rng));
+        add('lab-g-pendulum', seed, sim, rows, {});
     });
     return cases;
 };
