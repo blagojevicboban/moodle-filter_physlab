@@ -10,11 +10,11 @@ Jedna faza = jedan PR; merge i tag radi održavalac.
 - [x] **P2** — I razred, toplota i elektricitet: `thermal`, `fluids`, `electrostatics`; 20 preseta + vežbe I‑3 (so i
   tačka mržnjenja), I‑4 (smeša tople i hladne vode), I‑5 (Omov zakon, sopstveni merači). Ostalo: ugradnja ElectroLab
   preseta (čeka odgovor na pitanje 1), preset za prvi i drugi princip termodinamike.
-- [ ] **P3** — `tiny_physlab`: modal sa filtrom razred → tema → preset, parametri i režim.
-- [ ] **P4** — `qtype_physlab`: `numeric` sa per-student parametrima, `lab_table`/`lab_result`, `graph_read`, `poe`.
+- [x] **P3** — `tiny_physlab`: modal sa filtrom razred → tema → preset, parametri i režim.
+- [x] **P4** — `qtype_physlab`: `numeric` sa per-student parametrima, `lab_table`/`lab_result`, `graph_read`, `poe`.
 - [x] **P5** — II razred: `magnetism`, `oscillations`, `waves` (0.5.0), `optics`, `quantum`, `nuclear`, `astro` (0.6.0); vežbe II‑1 – II‑3.
-  Ostalo: `qtype_physlab` da bira nove POE vežbe i laboratorijsku vežbu II‑3 (vektori su u `lab-vectors.json`).
-- [ ] **P6** — `graph_draw` i `fbd`.
+  `qtype_physlab` 0.4.0 bira nove POE vežbe i laboratorijske vežbe II‑1 – II‑3.
+- [x] **P6** — `graph_draw` i `fbd` (qtype_physlab 0.5.0, režimi draw i fbd).
 - [ ] **P7** — prevodi, README, screenshotovi, demo kurs „Fizika I i II”, Moodle Plugins direktorijum.
 
 ## Otvorena pitanja za održavaoca
