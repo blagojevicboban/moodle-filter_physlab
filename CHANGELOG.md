@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - 0.5.0, phase 5a, grade 2 electromagnetism, oscillations and waves: the modules `magnetism` (the field of a magnet, a
   wire and a coil shown by compasses with Oersted's experiment, the electromagnet, a charged particle in a magnetic

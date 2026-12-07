@@ -1,16 +1,34 @@
+<p>Physics simulations and virtual laboratory exercises for Moodle: mechanics, heat, electricity, electromagnetism, oscillations and waves run in the browser inside any page, quiz or label, and follow the physics curriculum for the first and second grade of secondary schools.</p>
 <div>
-  <p><strong>PhysLab: physics simulations and virtual laboratory exercises</strong></p>
-  <p><em>Physics simulations and the laboratory exercises of the secondary school curriculum, inside any Moodle text.</em></p>
-  <div>
-    <a href="https://github.com/blagojevicboban/moodle-filter_physlab/actions/workflows/ci.yml" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-filter_physlab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
-    <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
-    <a href="https://github.com/blagojevicboban/moodle-filter_physlab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
-  </div>
-  <hr>
-  <p><strong>Status</strong></p>
-  <p>Version 0.1 is the foundation: the scenario format and the engine (integration, units, measurement noise, fits).
-  The simulation modules come in the next versions.</p>
-  <ul>
-    <li><strong>Translatable:</strong> English and Serbian (Latin and Cyrillic) strings.</li>
-  </ul>
+<a href="https://github.com/blagojevicboban/moodle-filter_physlab/actions/workflows/ci.yml" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-filter_physlab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
+<a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
+<a href="https://github.com/blagojevicboban/moodle-filter_physlab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
 </div>
+<p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com">https://demo.codelabedu.com</a></p>
+<p><strong>What's new in 0.5.0</strong></p>
+<ul>
+<li><strong>First public release:</strong> 66 ready exercises in 11 modules, from units and measurement to waves.</li>
+<li><strong>Grade 2:</strong> magnetism and induction (compasses, electromagnet, motor, generator, transformer, power transmission), oscillations (spring, pendulum, resonance) and waves (a tone generator played with Web Audio, the Doppler effect, noise level in decibels).</li>
+<li><strong>Laboratory exercises:</strong> seven exercises of the curriculum with measurements that carry noise, a table with mean, standard deviation and standard error, and a graph with a fitted line.</li>
+</ul>
+<p><strong>Core capabilities</strong></p>
+<ul>
+<li><strong>Simulations:</strong> every exercise has a scene, controls for its parameters, run, pause, step and reset, readouts and live graphs (x-t, v-t, a-t, energies, T-Q).</li>
+<li><strong>Predict, observe, explain:</strong> the student chooses and locks a prediction before the experiment can run, then the right answer and the explanation are shown.</li>
+<li><strong>Virtual laboratory:</strong> measurements with seeded noise, so each student can get their own hidden values; the table can be copied into a spreadsheet.</li>
+<li><strong>Same numbers everywhere:</strong> fixed-step integrators and units such as 72 km/h or 4,2 kJ/(kg·K) typed as students write them, so a simulation gives the same result on every computer.</li>
+<li><strong>Languages:</strong> English, Serbian Latin and Serbian Cyrillic.</li>
+</ul>
+<p><strong>The PhysLab plugins</strong></p>
+<ul>
+<li><strong>filter_physlab (this plugin):</strong> shows the embedded exercises and holds the simulations.</li>
+<li><strong>PhysLab for TinyMCE (tiny_physlab):</strong> an editor button to choose a grade, topic and exercise and insert it.</li>
+<li><strong>PhysLab question type (qtype_physlab):</strong> quiz questions checked on the server, with per-student values, laboratory exercises and predict-observe-explain questions.</li>
+</ul>
+<p><strong>Requirements</strong></p>
+<ul>
+<li>Moodle 4.5 to 5.3.</li>
+<li>No external server or browser plugin required.</li>
+<li>Maturity: alpha. Exercises of the second grade for optics, the microworld and astronomy come in the next versions.</li>
+</ul>
+<p>Source code and issue tracker: <a href="https://github.com/blagojevicboban/moodle-filter_physlab">https://github.com/blagojevicboban/moodle-filter_physlab</a></p>
