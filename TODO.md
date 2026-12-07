@@ -1,0 +1,22 @@
+# PhysLab — plan i predlozi
+
+Ceo plan: `DOCS/physlab-plan.md` (program Fizike, *Prosvetni glasnik* 12/2024, I i II razred).
+Jedna faza = jedan PR; merge i tag radi održavalac.
+
+- [x] **P0** — osnova sva 3 plugina, CI, šema `physlab-v1`, engine (`integrator`, `units`, `noise`, `fit`, `vector`)
+  sa Node testovima i PHP kopijom u `qtype_physlab` (zajednički vektori u `tests/fixtures`).
+- [ ] **P1** — I razred, mehanika: `measure`, `kinematics`, `dynamics`, `energy`, `gravity`, grafici uživo, korak
+  „Predviđanje” (POE); ~20 preseta + vežbe I‑1 (brzina reakcije) i I‑2 (održanje energije, klatno).
+- [ ] **P2** — I razred, toplota i elektricitet: `thermal`, `fluids`, `electrostatics`, ugradnja ElectroLab preseta;
+  vežbe I‑3, I‑4, I‑5.
+- [ ] **P3** — `tiny_physlab`: modal sa filtrom razred → tema → preset, parametri i režim.
+- [ ] **P4** — `qtype_physlab`: `numeric` sa per-student parametrima, `lab_table`/`lab_result`, `graph_read`, `poe`.
+- [ ] **P5** — II razred: `magnetism`, `oscillations`, `waves`, `optics`, `quantum`, `nuclear`, `astro`; vežbe II‑1 – II‑3.
+- [ ] **P6** — `graph_draw` i `fbd`.
+- [ ] **P7** — prevodi, README, screenshotovi, demo kurs „Fizika I i II”, Moodle Plugins direktorijum.
+
+## Otvorena pitanja za održavaoca
+
+1. Da li `filter_physlab` sme opciono da ugrađuje ElectroLab presete za kola, ili da ima svoj mali simulator kola?
+2. `graph_draw` i `fbd`: odmah u P4 ili posle II razreda (P6)?
+3. POE objašnjenje: ručno ocenjivanje ili izbor ponuđenog objašnjenja?
