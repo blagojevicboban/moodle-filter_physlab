@@ -135,8 +135,10 @@ const throwing = {
     values: (s, p) => {
         const r = projectile(p);
         const vy = r.vy - r.g * s.t;
-        return {t: s.t, x: r.vx * s.t, y: Math.max(0, p.h0 + r.vy * s.t - r.g * s.t * s.t / 2), v: Math.hypot(r.vx, vy),
-            vy, vx: r.vx, range: r.range, hmax: r.hmax, time: r.time};
+        // At the landing time the height is 0, not a rounding error such as 3.55e-15.
+        const y = s.t >= r.time ? 0 : Math.max(0, p.h0 + r.vy * s.t - r.g * s.t * s.t / 2);
+        return {t: s.t, x: r.vx * s.t, y, v: Math.hypot(r.vx, vy), vy, vx: r.vx, range: r.range, hmax: r.hmax,
+            time: r.time};
     },
     readouts: [{id: 't', unit: 's'}, {id: 'x', unit: 'm'}, {id: 'y', unit: 'm'}, {id: 'v', unit: 'm/s'},
         {id: 'range', unit: 'm'}, {id: 'hmax', unit: 'm'}],

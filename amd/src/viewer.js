@@ -28,6 +28,7 @@ import {getString, getStrings} from 'core/str';
 import {parseConfig, topicOf, TOPICS, SCHEMA} from './schema';
 import {expand, presetById} from './presets';
 import {mount, stringKeys} from './workspace';
+import {setDecimalSeparator} from './ui/draw';
 
 const component = 'filter_physlab';
 
@@ -110,6 +111,7 @@ const card = (element, title, lines) => {
  */
 const show = async(element) => {
     element.setAttribute('data-physlab-ready', '1');
+    setDecimalSeparator(await getString('decsep', 'langconfig'));
     const {config, errors, preset} = readEmbed(element);
     if (config) {
         const run = expand(config);
