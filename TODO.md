@@ -7,8 +7,9 @@ Jedna faza = jedan PR; merge i tag radi održavalac.
   sa Node testovima i PHP kopijom u `qtype_physlab` (zajednički vektori u `tests/fixtures`).
 - [x] **P1** — I razred, mehanika: `measure`, `kinematics`, `dynamics`, `energy`, `gravity`, grafici uživo, korak
   „Predviđanje” (POE); 24 preseta + vežbe I‑1 (brzina reakcije) i I‑2 (održanje energije, klatno).
-- [ ] **P2** — I razred, toplota i elektricitet: `thermal`, `fluids`, `electrostatics`, ugradnja ElectroLab preseta;
-  vežbe I‑3, I‑4, I‑5.
+- [x] **P2** — I razred, toplota i elektricitet: `thermal`, `fluids`, `electrostatics`; 20 preseta + vežbe I‑3 (so i
+  tačka mržnjenja), I‑4 (smeša tople i hladne vode), I‑5 (Omov zakon, sopstveni merači). Ostalo: ugradnja ElectroLab
+  preseta (čeka odgovor na pitanje 1), preset za prvi i drugi princip termodinamike.
 - [ ] **P3** — `tiny_physlab`: modal sa filtrom razred → tema → preset, parametri i režim.
 - [ ] **P4** — `qtype_physlab`: `numeric` sa per-student parametrima, `lab_table`/`lab_result`, `graph_read`, `poe`.
 - [ ] **P5** — II razred: `magnetism`, `oscillations`, `waves`, `optics`, `quantum`, `nuclear`, `astro`; vežbe II‑1 – II‑3.

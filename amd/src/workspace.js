@@ -26,13 +26,14 @@
  */
 
 import {createRng} from './engine/noise';
+import {linearFit, originFit} from './engine/fit';
 import {paramValues} from './modules/common';
 import {makeView, formatNumber} from './ui/draw';
 import {drawGraph} from './ui/graph';
 
 /** Strings of the workspace itself. */
 export const UI_KEYS = ['run', 'pause', 'step', 'reset', 'speed', 'table', 'copy', 'copied', 'clear', 'hints',
-    'lockprediction', 'runtoobserve', 'yourprediction', 'rightanswer', 'explanation', 'rownumber'];
+    'lockprediction', 'runtoobserve', 'yourprediction', 'rightanswer', 'explanation', 'rownumber', 'fitline'];
 
 /** Speeds of the animation. */
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2];
@@ -107,8 +108,46 @@ export const stringKeys = (run) => {
  */
 const unitOf = (sim, id, p) => {
     const readout = sim.readouts.find((r) => r.id === id);
-    const unit = readout ? readout.unit : (sim.units || {})[id] || '';
+    const column = tableColumns(sim, p).find((c) => c.id === id);
+    let unit = (sim.units || {})[id] || '';
+    if (readout) {
+        unit = readout.unit;
+    } else if (column) {
+        unit = column.unit;
+    }
     return typeof unit === 'function' ? unit(p) : unit;
+};
+
+/**
+ * The series of a graph: samples of the run drawn as lines, or rows of the table drawn as points with a fitted line.
+ *
+ * @param {{x: string, y: string[], from?: string, fit?: string}} g fit is 'linear' or 'origin'
+ * @param {Object[]} samples
+ * @param {Object[]} rows
+ * @param {Function} axis the label of a quantity
+ * @param {Function} str strings
+ * @returns {{label: string, points: number[][], dots?: boolean}[]}
+ */
+const graphSeries = (g, samples, rows, axis, str) => {
+    if (g.from !== 'table') {
+        return g.y.map((y) => ({label: axis(y), points: samples.map((sample) => [sample[g.x], sample[y]])}));
+    }
+    const series = [];
+    g.y.forEach((y) => {
+        const points = rows.map((row) => [row[g.x], row[y]]).filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b));
+        series.push({label: axis(y), points, dots: true});
+        const xs = points.map(([a]) => a);
+        const ys = points.map(([, b]) => b);
+        const fitters = {origin: originFit, linear: linearFit};
+        const fit = fitters[g.fit] ? fitters[g.fit](xs, ys) : null;
+        if (fit && points.length > 1) {
+            const intercept = fit.intercept || 0;
+            const lo = Math.min(0, ...xs);
+            const hi = Math.max(...xs);
+            series.push({label: str('fitline'), points: [[lo, intercept + fit.slope * lo], [hi, intercept + fit.slope * hi]]});
+        }
+    });
+    return series;
 };
 
 /**
@@ -568,7 +607,8 @@ export const mount = (element, run, config, str) => {
             drawGraph(target.ctx, target.width, target.height, {
                 xLabel: axis(g.x),
                 xMax: g.x === 't' ? sim.xMax : undefined,
-                series: g.y.map((y) => ({label: axis(y), points: samples.map((sample) => [sample[g.x], sample[y]])})),
+                yZero: g.zero !== false,
+                series: graphSeries(g, samples, rows, axis, str),
             });
         });
     }
@@ -613,6 +653,7 @@ export const mount = (element, run, config, str) => {
         clear.addEventListener('click', () => {
             rows = [];
             renderTable();
+            render();
         });
         tableBox.replaceChildren(el('h4', 'h6', str('table')), table, summary, copy, clear);
     }

@@ -83,8 +83,8 @@ export const range = (values, withZero = true) => {
  * @param {CanvasRenderingContext2D} ctx
  * @param {number} width CSS pixels
  * @param {number} height CSS pixels
- * @param {{xLabel: string, series: {label: string, points: number[][]}[], xMax?: number}} graph
- *     points are [x, y] pairs
+ * @param {{xLabel: string, series: {label: string, points: number[][], dots?: boolean}[], xMax?: number, yZero?: boolean}} graph
+ *     points are [x, y] pairs; a series with dots is drawn as points, the others as lines
  */
 export const drawGraph = (ctx, width, height, graph) => {
     ctx.clearRect(0, 0, width, height);
@@ -95,7 +95,7 @@ export const drawGraph = (ctx, width, height, graph) => {
     const xs = graph.series.flatMap((s) => s.points.map((p) => p[0]));
     const ys = graph.series.flatMap((s) => s.points.map((p) => p[1]));
     const xr = range(graph.xMax !== undefined ? xs.concat([graph.xMax]) : xs);
-    const yr = range(ys);
+    const yr = range(ys, graph.yZero !== false);
     const toX = (x) => left + (x - xr.min) / (xr.max - xr.min) * (width - left - right);
     const toY = (y) => height - bottom - (y - yr.min) / (yr.max - yr.min) * (height - top - bottom);
 
@@ -137,9 +137,17 @@ export const drawGraph = (ctx, width, height, graph) => {
     graph.series.forEach((series, i) => {
         const color = SERIES[i % SERIES.length];
         ctx.strokeStyle = color;
+        ctx.fillStyle = color;
         ctx.lineWidth = 2;
+        if (series.dots) {
+            series.points.forEach(([x, y]) => {
+                ctx.beginPath();
+                ctx.arc(toX(x), toY(y), 3.5, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+        }
         ctx.beginPath();
-        series.points.forEach(([x, y], j) => {
+        (series.dots ? [] : series.points).forEach(([x, y], j) => {
             if (j === 0) {
                 ctx.moveTo(toX(x), toY(y));
             } else {

@@ -8,13 +8,15 @@ eight laboratory exercises of the curriculum.
 PhysLab is a family of three plugins: `filter_physlab` (this one: the simulations), `tiny_physlab` (a TinyMCE button
 that inserts exercises) and `qtype_physlab` (quiz questions graded on the server).
 
-**Status: 0.2.0 alpha (phase 1).** Grade 1 mechanics: units and measurement, kinematics, dynamics, energy and
-gravitation, with live graphs, the predict-observe-explain step and the first two laboratory exercises. Exercises of the
+**Status: 0.3.0 alpha (phase 2).** Grade 1: units and measurement, kinematics, dynamics, energy and gravitation,
+fluids, heat and electrostatics, with live graphs, the predict-observe-explain step and the five laboratory exercises of
+the first grade. Exercises of the
 other modules show their title, grade and topic and say that their module comes in a later version.
 
 An exercise has a scene, controls for its parameters, run, pause, step and reset with a speed, readouts, live graphs
-(x-t, v-t, a-t, energies) and, in the laboratory exercises, a table of measurements with mean, standard deviation and
-standard error that can be copied into a spreadsheet. In a `poe` exercise the student chooses and locks a prediction
+(x-t, v-t, a-t, energies, T-Q) and, in the laboratory exercises, a table of measurements with mean, standard deviation
+and standard error, or a graph of the measurements with a fitted line and its slope, that can be copied into a
+spreadsheet. In a `poe` exercise the student chooses and locks a prediction
 before the experiment can run; after it the right answer and the explanation are shown.
 
 Ready exercises (`data-preset`):
@@ -26,6 +28,9 @@ Ready exercises (`data-preset`):
 | `dynamics` | `newton-second` (poe), `friction-horizontal`, `inclined-plane`, `forces-diagram`, `newton-third` (poe), `lift-weight`, `weightlessness` (poe) |
 | `energy` | `energy-pendulum`, `loop-the-loop` (poe), `lever`, `inclined-plane-machine`, `lab-energy-pendulum` (exercise I-2) |
 | `gravity` | `newton-tube` (poe), `projectile`, `gravitation`, `lab-reaction-time` (exercise I-1) |
+| `fluids` | `atmospheric-pressure`, `buoyancy`, `archimedes` (poe), `capillarity` |
+| `thermal` | `temperature-scales`, `thermal-expansion` (poe), `water-anomaly` (poe), `calorimeter`, `phase-changes`, `house-insulation`, `greenhouse-effect`, `lab-salt-freezing` (exercise I-3), `lab-mixing-water` (exercise I-4) |
+| `electrostatics` | `coulomb-law`, `field-lines`, `potential-voltage`, `faraday-cage` (poe), `electroscope`, `lightning-rod`, `lab-ohm` (exercise I-5) |
 
 Code:
 

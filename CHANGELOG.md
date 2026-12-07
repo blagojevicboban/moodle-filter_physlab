@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Phase 2, grade 1 heat and electricity: the modules `fluids` (barometer, buoyancy, capillarity), `thermal` (temperature
+  scales, the ring and the ball, the anomaly of water, the calorimeter, melting and boiling, insulating a house, the
+  greenhouse effect) and `electrostatics` (Coulomb's law, field lines and equipotentials, voltage between plates, the
+  Faraday cage, the electroscope, the lightning rod) with 20 presets, among them the laboratory exercises I-3 (salt and
+  the freezing point), I-4 (mixing hot and cold water) and I-5 (an unknown resistance from Ohm's law, with its own
+  meters, without ElectroLab). Graphs of the table of measurements with a fitted line (`from: 'table'`, `fit`), graphs
+  whose axis does not start at zero, units of graphs from the columns of the table.
 - Phase 1, grade 1 mechanics: the modules `measure`, `kinematics`, `dynamics`, `energy` and `gravity` with 24 presets,
   among them the laboratory exercises I-1 (reaction time) and I-2 (conservation of energy with a pendulum). The
   workspace: scene, parameters, run, pause, step, reset and speed, readouts, live graphs, a table of measurements with
