@@ -88,7 +88,7 @@ export const createRng = (seed) => {
          * @param {number} max
          * @returns {number}
          */
-        int: (min, max) => min + Math.floor(next() * (max - min + 1)),
+        'int': (min, max) => min + Math.floor(next() * (max - min + 1)),
         /**
          * A normally distributed number (Box-Muller; uses two numbers of the sequence).
          *
