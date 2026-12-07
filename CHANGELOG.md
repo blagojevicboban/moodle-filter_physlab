@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- 0.5.0, phase 5a, grade 2 electromagnetism, oscillations and waves: the modules `magnetism` (the field of a magnet, a
+  wire and a coil shown by compasses with Oersted's experiment, the electromagnet, a charged particle in a magnetic
+  field, the electric motor with and without a commutator, Faraday's law with a magnet through a coil, the generator of
+  alternating and direct current, the transformer, transmission of power over a line), `oscillations` (a body on a
+  spring with its energy, the pendulum, forced oscillations and resonance) and `waves` (transverse and longitudinal
+  waves, a tone generator played with Web Audio, the Doppler effect, the level of noise in decibels) with 22 presets
+  (66 in all), among them laboratory exercises II-1 (the horizontal field of the Earth with a tangent galvanometer;
+  each seed hides its own field from 19 to 24 µT) and II-2 (g from the period of a pendulum, T² against L). Sliders of
+  whole steps, and readouts and columns marked `whole`, show whole numbers (5 turns, not 5.00).
+
 - 0.4.0, for qtype_physlab: an embed by preset may carry `data-seed` (the attempt's seed of the noise and the hidden
   values), `data-rows` (saved measurements), `data-prediction` (a locked prediction) and `data-explain="0"` (no
   explanation after a poe exercise). The workspace sends the bubbling events `physlab:table`, `physlab:prediction` and

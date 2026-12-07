@@ -42,6 +42,17 @@ const SPEEDS = [0.1, 0.25, 0.5, 1, 2];
 const SAMPLE = 0.02;
 
 /**
+ * A number as it is shown: a count (whole) without decimals, anything else with its significant figures.
+ *
+ * @param {number} value
+ * @param {number} digits significant figures
+ * @param {boolean} [whole] the quantity is a count, such as turns or paper clips
+ * @returns {string}
+ */
+export const shownNumber = (value, digits, whole = false) => (whole && Number.isInteger(value) ? String(value)
+    : formatNumber(value, digits));
+
+/**
  * The columns of the table of a simulation for some parameters.
  *
  * @param {Object} sim
@@ -231,10 +242,12 @@ const paramControl = (def, value, str) => {
         input.max = def.max;
         input.step = def.step;
         input.value = value;
-        const shown = el('span', 'filter-physlab-control-value', `${formatNumber(value, 3)} ${def.unit}`);
+        // A slider of whole steps (turns, degrees, sources) shows whole numbers.
+        const whole = Number.isInteger(def.step) && Number.isInteger(def.min);
+        const shown = el('span', 'filter-physlab-control-value', `${shownNumber(value, 3, whole)} ${def.unit}`.trim());
         row.appendChild(shown);
         input.addEventListener('input', () => {
-            shown.textContent = `${formatNumber(Number(input.value), 3)} ${def.unit}`;
+            shown.textContent = `${shownNumber(Number(input.value), 3, whole)} ${def.unit}`.trim();
         });
         read = () => Number(input.value);
     }
@@ -670,7 +683,7 @@ export const mount = (element, run, config, str) => {
         const view = makeView(scene.width, scene.height, sim.world(p));
         sim.draw(scene.ctx, view, state, p, values);
         sim.readouts.forEach((r) => {
-            readoutValues[r.id].textContent = `${formatNumber(values[r.id], 3)} ${unitOf(sim, r.id, p)}`.trim();
+            readoutValues[r.id].textContent = `${shownNumber(values[r.id], 3, r.whole)} ${unitOf(sim, r.id, p)}`.trim();
         });
         const key = sim.status ? sim.status(state, p) : null;
         status.textContent = key ? str(key) : '';
@@ -700,7 +713,7 @@ export const mount = (element, run, config, str) => {
         rows.forEach((row, i) => {
             const tr = el('tr');
             tr.appendChild(el('td', '', String(i + 1)));
-            columns.forEach((c) => tr.appendChild(el('td', '', formatNumber(row[c.id], 4))));
+            columns.forEach((c) => tr.appendChild(el('td', '', shownNumber(row[c.id], 4, c.whole))));
             tbody.appendChild(tr);
         });
         table.appendChild(tbody);
