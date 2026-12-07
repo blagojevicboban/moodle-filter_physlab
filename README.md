@@ -8,9 +8,32 @@ eight laboratory exercises of the curriculum.
 PhysLab is a family of three plugins: `filter_physlab` (this one: the simulations), `tiny_physlab` (a TinyMCE button
 that inserts exercises) and `qtype_physlab` (quiz questions graded on the server).
 
-**Status: 0.1.0 alpha (phase 0).** The engine and the scenario format; no simulation module yet. An embedded exercise
-shows its title, grade and topic and says that its module comes in a later version.
+**Status: 0.2.0 alpha (phase 1).** Grade 1 mechanics: units and measurement, kinematics, dynamics, energy and
+gravitation, with live graphs, the predict-observe-explain step and the first two laboratory exercises. Exercises of the
+other modules show their title, grade and topic and say that their module comes in a later version.
 
+An exercise has a scene, controls for its parameters, run, pause, step and reset with a speed, readouts, live graphs
+(x-t, v-t, a-t, energies) and, in the laboratory exercises, a table of measurements with mean, standard deviation and
+standard error that can be copied into a spreadsheet. In a `poe` exercise the student chooses and locks a prediction
+before the experiment can run; after it the right answer and the explanation are shown.
+
+Ready exercises (`data-preset`):
+
+| Module | Presets |
+| --- | --- |
+| `measure` | `units-convert`, `measure-ruler`, `measure-stopwatch`, `vector-add` |
+| `kinematics` | `uniform-motion`, `accelerated-motion`, `braking`, `relative-velocity` |
+| `dynamics` | `newton-second` (poe), `friction-horizontal`, `inclined-plane`, `forces-diagram`, `newton-third` (poe), `lift-weight`, `weightlessness` (poe) |
+| `energy` | `energy-pendulum`, `loop-the-loop` (poe), `lever`, `inclined-plane-machine`, `lab-energy-pendulum` (exercise I-2) |
+| `gravity` | `newton-tube` (poe), `projectile`, `gravitation`, `lab-reaction-time` (exercise I-1) |
+
+Code:
+
+- `amd/src/viewer.js`: finds the embeds and builds their workspaces; `amd/src/workspace.js`: the workspace;
+  `amd/src/presets.js`: the presets and how a scenario is expanded into a simulation.
+- `amd/src/modules/*.js`: the simulations of each module (pure functions: parameters, initial state, step, values,
+  drawing), tested in Node.
+- `amd/src/ui/draw.js`, `amd/src/ui/graph.js`: drawing the scene and the graphs on a canvas.
 - `amd/src/schema.js`: the `physlab-v1` scenario format and its validation; the 15 modules by grade and topic.
 - `amd/src/engine/integrator.js`: fixed-step Euler, fourth-order Runge-Kutta and velocity Verlet, so a simulation gives
   the same numbers on every computer.
@@ -26,9 +49,13 @@ shows its title, grade and topic and says that its module comes in a later versi
 ## Embedding
 
 ```html
-<div class="physlab-embed" data-physlab="1" data-config='{"schema":"physlab-v1","module":"oscillations","mode":"lab"}'></div>
-<div class="physlab-embed" data-physlab="1" data-preset="lab-pendulum-g"></div>
+<div class="physlab-embed" data-physlab="1" data-preset="inclined-plane"></div>
+<div class="physlab-embed" data-physlab="1" data-config='{"schema":"physlab-v1","module":"dynamics","preset":"inclined-plane","params":{"angle":35,"mu":0.3},"seed":42}'></div>
+<div class="physlab-embed" data-physlab="1" data-config='{"schema":"physlab-v1","module":"kinematics","sim":"cart","mode":"sandbox"}'></div>
 ```
+
+`params` override the parameters of the preset (values out of range are clamped), `sim` chooses a simulation of the
+module without a preset, and a fixed `seed` gives every student the same measurements.
 
 ## Development
 

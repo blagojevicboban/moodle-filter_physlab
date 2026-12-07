@@ -25,3 +25,138 @@
 .filter-physlab-error {
     color: #ca3120;
 }
+
+.filter-physlab-task {
+    margin-bottom: 0.5rem;
+}
+
+.filter-physlab-poe {
+    border-left: 4px solid #0f6cbf;
+    background: #fff;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.filter-physlab-poe-question {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.filter-physlab-poe-option {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.filter-physlab-poe-note,
+.filter-physlab-poe-result {
+    margin-top: 0.5rem;
+}
+
+.filter-physlab-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.filter-physlab-stage {
+    flex: 2 1 22rem;
+    min-width: 0;
+}
+
+.filter-physlab-stage canvas,
+.filter-physlab-graph canvas {
+    display: block;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+}
+
+.filter-physlab-side {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.filter-physlab-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin-bottom: 0.5rem;
+    width: 100%;
+}
+
+.filter-physlab-control-label {
+    flex: 1 1 auto;
+    font-size: 0.875rem;
+}
+
+.filter-physlab-control-value {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
+}
+
+.filter-physlab-control input[type="range"] {
+    flex: 1 1 100%;
+}
+
+.filter-physlab-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.filter-physlab-speed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+}
+
+.filter-physlab-status {
+    min-height: 1.5rem;
+    font-size: 0.875rem;
+    color: #0f6cbf;
+}
+
+.filter-physlab-readouts {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.125rem 0.75rem;
+    font-size: 0.875rem;
+    margin-bottom: 0;
+}
+
+.filter-physlab-readouts dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.filter-physlab-graphs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.filter-physlab-tablebox {
+    margin-top: 0.75rem;
+    overflow-x: auto;
+}
+
+.filter-physlab-tablebox table {
+    background: #fff;
+    font-variant-numeric: tabular-nums;
+}
+
+.filter-physlab-summary {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.filter-physlab-hints {
+    margin-top: 0.75rem;
+}

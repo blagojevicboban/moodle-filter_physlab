@@ -113,6 +113,7 @@ const FIELD_CHECKS = [
     ['topic', (c) => c.topic !== undefined && c.topic !== topicOf(c.module)],
     ['title', (c) => c.title !== undefined && typeof c.title !== 'string'],
     ['preset', (c) => c.preset !== undefined && (typeof c.preset !== 'string' || !/^[a-z0-9-]{1,64}$/.test(c.preset))],
+    ['sim', (c) => c.sim !== undefined && (typeof c.sim !== 'string' || !/^[a-z0-9_]{1,32}$/.test(c.sim))],
     ['seed', (c) => c.seed !== undefined && c.seed !== 'dynamic' && !Number.isInteger(c.seed)],
     ['params', (c) => c.params !== undefined && !isPlainObject(c.params)],
     ['show', (c) => c.show !== undefined && !isPlainObject(c.show)],
