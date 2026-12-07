@@ -22,7 +22,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SIMS as thermal, scalesOf, expanded, RING_BALL, waterDensity, mixtureAt, balanceTemperature, heatingStages,
-    heatedTo, freezingPoint, freezerStep, wallLoss, surfaceTemperature, L_FUSION} from '../../amd/src/modules/thermal.js';
+    heatedTo, freezingPoint, freezerStep, wallLoss, surfaceTemperature, L_FUSION, gasState, engineOutput, R_GAS} from '../../amd/src/modules/thermal.js';
 import {SIMS as fluids, airPressure, immersed, capillaryRise, ATMOSPHERE, LIQUIDS} from '../../amd/src/modules/fluids.js';
 import {SIMS as electro, coulombForce, fieldAt, cageField, leafCharge, leafAngle, RESISTORS, COULOMB, BREAKDOWN}
     from '../../amd/src/modules/electrostatics.js';
@@ -117,6 +117,31 @@ test('greenhouse model: −18 °C without an atmosphere, about +15 °C with one'
     assert.ok(Math.abs(surfaceTemperature(0.3, 0) - 273.15 + 18.6) < 1);
     assert.ok(Math.abs(surfaceTemperature(0.3, 0.78) - 273.15 - 15) < 1.5);
     assert.ok(surfaceTemperature(0.3, 0.9) > surfaceTemperature(0.3, 0.78));
+});
+
+test('first law: Q = ΔU + W in every process, adiabatic exchanges no heat, isothermal keeps ΔU = 0', () => {
+    ['isothermal', 'isobaric', 'isochoric', 'adiabatic'].forEach((process) => {
+        [0.5, 2].forEach((k) => {
+            const g = gasState(process, k, 300, 1);
+            assert.ok(near(g.Q, g.dU + g.W), `${process} ${k}`);
+            assert.ok(near(g.p * g.V, R_GAS * g.T), `${process} ${k}: pV = nRT`);
+        });
+    });
+    assert.equal(gasState('adiabatic', 2, 300, 1).Q, 0);
+    assert.ok(gasState('adiabatic', 2, 300, 1).T < 300);
+    assert.equal(gasState('isothermal', 2, 300, 1).dU, 0);
+    assert.equal(gasState('isochoric', 2, 300, 1).W, 0);
+    assert.ok(near(gasState('isothermal', 2, 300, 1).W, R_GAS * 300 * Math.LN2));
+    const sim = thermal.gasprocess;
+    const v = sim.values({t: 4}, paramValues(sim.params, {process: 'isobaric'}));
+    assert.ok(near(v.Wg, 1e5 * (v.Vg - R_GAS * 300 / 1e5 * 1000) / 1000));
+});
+
+test('heat engine: Carnot limit 1 − Tc/Th, work plus rejected heat equals the heat taken in', () => {
+    const e = engineOutput({Th: 600, Tc: 300, Qin: 2000, loss: 0});
+    assert.ok(near(e.etamax, 50) && near(e.eta, 50) && near(e.Wout, 1000));
+    const real = engineOutput({Th: 600, Tc: 300, Qin: 2000, loss: 30});
+    assert.ok(near(real.eta, 35) && near(real.Wout + real.Qc, 2000));
 });
 
 test('barometer: 760 mm of mercury and about 10 m of water at sea level', () => {
