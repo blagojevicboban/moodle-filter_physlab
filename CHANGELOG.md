@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 0.3.1: numbers in readouts, sliders, tables and graph axes use the decimal separator of the language (6,08 in
+  Serbian); exponents without a plus sign (2.5·10^6). A thrown ball has height 0 when it lands, not 3.55·10^-15 m.
+
 - Phase 2, grade 1 heat and electricity: the modules `fluids` (barometer, buoyancy, capillarity), `thermal` (temperature
   scales, the ring and the ball, the anomaly of water, the calorimeter, melting and boiling, insulating a house, the
   greenhouse effect) and `electrostatics` (Coulomb's law, field lines and equipotentials, voltage between plates, the

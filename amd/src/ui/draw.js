@@ -220,8 +220,21 @@ export const ground = (ctx, view, y = 0) => {
     ctx.restore();
 };
 
+/** @type {string} Decimal separator of the language of the page. */
+let decimalSeparator = '.';
+
 /**
- * Format a number for a readout: a fixed number of significant figures without exponent noise.
+ * Set the decimal separator used by formatNumber (the viewer sets it from the language, "," in Serbian).
+ *
+ * @param {string} separator
+ */
+export const setDecimalSeparator = (separator) => {
+    decimalSeparator = typeof separator === 'string' && separator.length === 1 ? separator : '.';
+};
+
+/**
+ * Format a number for a readout: a fixed number of significant figures without exponent noise, with the decimal
+ * separator of the language.
  *
  * @param {number} value
  * @param {number} [digits] significant figures
@@ -235,9 +248,11 @@ export const formatNumber = (value, digits = 3) => {
         return '0';
     }
     const magnitude = Math.floor(Math.log10(Math.abs(value)));
+    let text;
     if (magnitude >= 6 || magnitude <= -4) {
-        return value.toExponential(digits - 1).replace('e', '·10^');
+        text = value.toExponential(digits - 1).replace('e+', 'e').replace('e', '·10^');
+    } else {
+        text = value.toFixed(Math.min(Math.max(0, digits - 1 - magnitude), 6));
     }
-    const decimals = Math.max(0, digits - 1 - magnitude);
-    return value.toFixed(Math.min(decimals, 6));
+    return decimalSeparator === '.' ? text : text.replace('.', decimalSeparator);
 };
