@@ -89,8 +89,14 @@ test('every preset initialises, runs and draws without errors', () => {
         });
         const values = sim.values(s, p);
         sim.readouts.forEach((r) => assert.equal(typeof values[r.id], 'number', `${preset.id}: ${r.id}`));
-        (sim.graphs || []).forEach((g) => [g.x, ...g.y].forEach((id) =>
-            assert.equal(typeof values[id], 'number', `${preset.id}: graph ${id}`)));
+        (sim.graphs || []).forEach((g) => [g.x, ...g.y].forEach((id) => {
+            if (g.from === 'table') {
+                // Graphs of measurements plot the columns of the table.
+                assert.ok(sim.table.columns.some((c) => c.id === id), `${preset.id}: table graph ${id}`);
+            } else {
+                assert.equal(typeof values[id], 'number', `${preset.id}: graph ${id}`);
+            }
+        }));
         const view = makeView(600, 300, sim.world(p));
         assert.doesNotThrow(() => sim.draw(fakeCtx(), view, s, p, values), preset.id);
     });

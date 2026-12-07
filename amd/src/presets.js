@@ -27,9 +27,12 @@ import {SIMS as kinematics} from './modules/kinematics';
 import {SIMS as dynamics} from './modules/dynamics';
 import {SIMS as energy} from './modules/energy';
 import {SIMS as gravity} from './modules/gravity';
+import {SIMS as fluids} from './modules/fluids';
+import {SIMS as thermal} from './modules/thermal';
+import {SIMS as electrostatics} from './modules/electrostatics';
 
 /** The simulations by module. Modules of later phases are missing. */
-export const MODULE_SIMS = {measure, kinematics, dynamics, energy, gravity};
+export const MODULE_SIMS = {measure, kinematics, dynamics, energy, gravity, fluids, thermal, electrostatics};
 
 /**
  * The ready exercises: module, simulation, mode, parameters, number of hints, and for poe the number of options and
@@ -65,6 +68,28 @@ export const PRESETS = [
     {id: 'gravitation', module: 'gravity', sim: 'gravitation', mode: 'sandbox', hints: 2},
     {id: 'lab-reaction-time', module: 'gravity', sim: 'reaction', mode: 'lab', hints: 2},
     {id: 'lab-energy-pendulum', module: 'energy', sim: 'pendulum_lab', mode: 'lab', hints: 2},
+    {id: 'atmospheric-pressure', module: 'fluids', sim: 'barometer', mode: 'sandbox', hints: 2},
+    {id: 'buoyancy', module: 'fluids', sim: 'buoyancy', mode: 'sandbox', params: {body: 'aluminium'}, hints: 2},
+    {id: 'archimedes', module: 'fluids', sim: 'buoyancy', mode: 'poe',
+        params: {body: 'iron', vol: 1, liquid: 'water', depth: 15}, poe: {options: 3, answer: 2}, hints: 1},
+    {id: 'capillarity', module: 'fluids', sim: 'capillary', mode: 'sandbox', hints: 2},
+    {id: 'temperature-scales', module: 'thermal', sim: 'scales', mode: 'sandbox', hints: 2},
+    {id: 'thermal-expansion', module: 'thermal', sim: 'expansion', mode: 'poe', params: {Tb: 300, Tr: 20},
+        poe: {options: 3, answer: 2}, hints: 1},
+    {id: 'water-anomaly', module: 'thermal', sim: 'water', mode: 'poe', poe: {options: 3, answer: 2}, hints: 1},
+    {id: 'calorimeter', module: 'thermal', sim: 'calorimeter', mode: 'sandbox', hints: 2},
+    {id: 'phase-changes', module: 'thermal', sim: 'phase', mode: 'sandbox', hints: 2},
+    {id: 'house-insulation', module: 'thermal', sim: 'conduction', mode: 'sandbox', hints: 2},
+    {id: 'greenhouse-effect', module: 'thermal', sim: 'greenhouse', mode: 'sandbox', hints: 2},
+    {id: 'lab-salt-freezing', module: 'thermal', sim: 'freezing', mode: 'lab', hints: 2},
+    {id: 'lab-mixing-water', module: 'thermal', sim: 'calorimeter', mode: 'lab', hints: 2},
+    {id: 'coulomb-law', module: 'electrostatics', sim: 'coulomb', mode: 'sandbox', hints: 2},
+    {id: 'field-lines', module: 'electrostatics', sim: 'field', mode: 'sandbox', hints: 2},
+    {id: 'potential-voltage', module: 'electrostatics', sim: 'plates', mode: 'sandbox', hints: 2},
+    {id: 'faraday-cage', module: 'electrostatics', sim: 'cage', mode: 'poe', poe: {options: 3, answer: 1}, hints: 1},
+    {id: 'electroscope', module: 'electrostatics', sim: 'electroscope', mode: 'sandbox', hints: 2},
+    {id: 'lightning-rod', module: 'electrostatics', sim: 'point', mode: 'sandbox', hints: 2},
+    {id: 'lab-ohm', module: 'electrostatics', sim: 'ohm', mode: 'lab', hints: 2},
 ];
 
 /**
