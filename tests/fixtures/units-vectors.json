@@ -1,0 +1,465 @@
+{
+  "quantities": [
+    {
+      "text": "72 km/h",
+      "result": {
+        "value": 20,
+        "dims": [
+          1,
+          0,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "digits": "72"
+      }
+    },
+    {
+      "text": "9,81 m/s^2",
+      "result": {
+        "value": 9.81,
+        "dims": [
+          1,
+          0,
+          -2,
+          0,
+          0,
+          0
+        ],
+        "digits": "9,81"
+      }
+    },
+    {
+      "text": "9.81 m/s²",
+      "result": {
+        "value": 9.81,
+        "dims": [
+          1,
+          0,
+          -2,
+          0,
+          0,
+          0
+        ],
+        "digits": "9.81"
+      }
+    },
+    {
+      "text": "1.6·10^-19 C",
+      "result": {
+        "value": 1.6000000000000002e-19,
+        "dims": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "digits": "1.6"
+      }
+    },
+    {
+      "text": "1,6 × 10⁻¹⁹ C",
+      "result": {
+        "value": 1.6000000000000002e-19,
+        "dims": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "digits": "1,6"
+      }
+    },
+    {
+      "text": "3e8 m/s",
+      "result": {
+        "value": 300000000,
+        "dims": [
+          1,
+          0,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "digits": "3"
+      }
+    },
+    {
+      "text": "25 °C",
+      "result": {
+        "value": 298.15,
+        "dims": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "digits": "25"
+      }
+    },
+    {
+      "text": "300 K",
+      "result": {
+        "value": 300,
+        "dims": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "digits": "300"
+      }
+    },
+    {
+      "text": "2 kWh",
+      "result": {
+        "value": 7200000,
+        "dims": [
+          2,
+          1,
+          -2,
+          0,
+          0,
+          0
+        ],
+        "digits": "2"
+      }
+    },
+    {
+      "text": "4200 J/(kg*K)",
+      "result": {
+        "value": 4200,
+        "dims": [
+          2,
+          0,
+          -2,
+          0,
+          -1,
+          0
+        ],
+        "digits": "4200"
+      }
+    },
+    {
+      "text": "4,2 kJ/(kg·K)",
+      "result": {
+        "value": 4200,
+        "dims": [
+          2,
+          0,
+          -2,
+          0,
+          -1,
+          0
+        ],
+        "digits": "4,2"
+      }
+    },
+    {
+      "text": "5 MeV",
+      "result": {
+        "value": 8.010883169999999e-13,
+        "dims": [
+          2,
+          1,
+          -2,
+          0,
+          0,
+          0
+        ],
+        "digits": "5"
+      }
+    },
+    {
+      "text": "50 Hz",
+      "result": {
+        "value": 50,
+        "dims": [
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "digits": "50"
+      }
+    },
+    {
+      "text": "230 V",
+      "result": {
+        "value": 230,
+        "dims": [
+          2,
+          1,
+          -3,
+          -1,
+          0,
+          0
+        ],
+        "digits": "230"
+      }
+    },
+    {
+      "text": "4.7 kΩ",
+      "result": {
+        "value": 4700,
+        "dims": [
+          2,
+          1,
+          -3,
+          -2,
+          0,
+          0
+        ],
+        "digits": "4.7"
+      }
+    },
+    {
+      "text": "100 hPa",
+      "result": {
+        "value": 10000,
+        "dims": [
+          -1,
+          1,
+          -2,
+          0,
+          0,
+          0
+        ],
+        "digits": "100"
+      }
+    },
+    {
+      "text": "1 atm",
+      "result": {
+        "value": 101325,
+        "dims": [
+          -1,
+          1,
+          -2,
+          0,
+          0,
+          0
+        ],
+        "digits": "1"
+      }
+    },
+    {
+      "text": "0.5 mm",
+      "result": {
+        "value": 0.0005,
+        "dims": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "digits": "0.5"
+      }
+    },
+    {
+      "text": "2 min",
+      "result": {
+        "value": 120,
+        "dims": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "digits": "2"
+      }
+    },
+    {
+      "text": "12 N m",
+      "result": {
+        "value": 12,
+        "dims": [
+          2,
+          1,
+          -2,
+          0,
+          0,
+          0
+        ],
+        "digits": "12"
+      }
+    },
+    {
+      "text": "3 kg m/s2",
+      "result": {
+        "value": 3,
+        "dims": [
+          1,
+          1,
+          -2,
+          0,
+          0,
+          0
+        ],
+        "digits": "3"
+      }
+    },
+    {
+      "text": "10 mA",
+      "result": {
+        "value": 0.01,
+        "dims": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "digits": "10"
+      }
+    },
+    {
+      "text": "1 au",
+      "result": {
+        "value": 149597870700,
+        "dims": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "digits": "1"
+      }
+    },
+    {
+      "text": "45 °",
+      "result": {
+        "value": 0.7853981633974483,
+        "dims": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "digits": "45"
+      }
+    },
+    {
+      "text": "-3.5 m/s",
+      "result": {
+        "value": -3.5,
+        "dims": [
+          1,
+          0,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "digits": "-3.5"
+      }
+    },
+    {
+      "text": ".5 L",
+      "result": {
+        "value": 0.0005,
+        "dims": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "digits": ".5"
+      }
+    },
+    {
+      "text": "7",
+      "result": {
+        "value": 7,
+        "dims": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "digits": "7"
+      }
+    },
+    {
+      "text": "abc",
+      "result": null
+    },
+    {
+      "text": "5 foo",
+      "result": null
+    },
+    {
+      "text": "5 m//s",
+      "result": null
+    }
+  ],
+  "conversions": [
+    {
+      "value": 72,
+      "from": "km/h",
+      "to": "m/s",
+      "result": 20
+    },
+    {
+      "value": 1,
+      "from": "kWh",
+      "to": "J",
+      "result": 3600000
+    },
+    {
+      "value": 25,
+      "from": "°C",
+      "to": "K",
+      "result": 298.15
+    },
+    {
+      "value": 300,
+      "from": "K",
+      "to": "°C",
+      "result": 26.850000000000023
+    },
+    {
+      "value": 1,
+      "from": "atm",
+      "to": "hPa",
+      "result": 1013.25
+    },
+    {
+      "value": 1,
+      "from": "eV",
+      "to": "J",
+      "result": 1.602176634e-19
+    },
+    {
+      "value": 5,
+      "from": "m",
+      "to": "s",
+      "result": null
+    }
+  ]
+}
