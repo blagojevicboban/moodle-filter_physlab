@@ -16,14 +16,14 @@
 /**
  * Thermal phenomena (grade 1): temperature scales, thermal expansion, the anomaly of water, the calorimeter (exercise
  * I-4), changes of state with latent heat, the freezing point of salt water (exercise I-3), conduction through a wall
- * and a model of the greenhouse effect.
+ * a model of the greenhouse effect, the first law of thermodynamics (gas processes) and a heat engine.
  *
  * @module     filter_physlab/modules/thermal
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {COLORS, disc, label, line, formatNumber} from '../ui/draw';
+import {COLORS, disc, label, line, arrow, formatNumber} from '../ui/draw';
 import {reading} from '../engine/noise';
 import {linearFit} from '../engine/fit';
 import {range, select, columnStats} from './common';
@@ -572,5 +572,149 @@ const greenhouse = {
     },
 };
 
+/** Gas constant in J/(mol·K). */
+export const R_GAS = 8.314;
+
+/** Adiabatic exponent of a monatomic ideal gas, and the molar heat capacity at constant volume in units of R. */
+export const GAMMA = 5 / 3;
+
+/** One mole of gas starts at the pressure of 100 kPa. */
+const GAS_P1 = 1e5;
+
+/** Duration of a process in seconds. */
+const GAS_TIME = 4;
+
+/**
+ * The state of one mole of monatomic ideal gas after the process has gone a share x of the way, with the heat Q given
+ * to the gas, the work W done by the gas and the change of internal energy ΔU = Q − W (the first law).
+ *
+ * @param {string} process isothermal, isobaric, isochoric or adiabatic
+ * @param {number} k final to initial volume (pressure for the isochoric process)
+ * @param {number} T1 initial temperature in kelvin
+ * @param {number} x share of the process, 0 to 1
+ * @returns {{V: number, p: number, T: number, Q: number, W: number, dU: number}} V in m³, p in Pa, energies in J
+ */
+export const gasState = (process, k, T1, x) => {
+    const V1 = R_GAS * T1 / GAS_P1;
+    const r = 1 + (k - 1) * x;
+    const cv = 1.5 * R_GAS;
+    let V = V1 * r;
+    let p = GAS_P1;
+    let T = T1;
+    let W = 0;
+    if (process === 'isothermal') {
+        p = GAS_P1 / r;
+        W = R_GAS * T1 * Math.log(r);
+    } else if (process === 'isobaric') {
+        T = T1 * r;
+        W = GAS_P1 * (V - V1);
+    } else if (process === 'isochoric') {
+        V = V1;
+        p = GAS_P1 * r;
+        T = T1 * r;
+    } else {
+        p = GAS_P1 * Math.pow(r, -GAMMA);
+        T = T1 * Math.pow(r, 1 - GAMMA);
+    }
+    const dU = cv * (T - T1);
+    if (process === 'adiabatic') {
+        return {V, p, T, Q: 0, W: -dU, dU};
+    }
+    return {V, p, T, Q: dU + W, W, dU};
+};
+
+const gasprocess = {
+    params: [
+        select('process', ['isothermal', 'isobaric', 'isochoric', 'adiabatic'], 'isothermal'),
+        range('kfac', 0.5, 3, 0.1, 2, ''),
+        range('Tstart', 250, 500, 10, 300, 'K'),
+    ],
+    dt: 0.01,
+    world: () => ({xmin: -1, xmax: 1, ymin: -0.1, ymax: 1.2}),
+    init: () => ({t: 0}),
+    step: (s, p, dt) => ({t: Math.min(s.t + dt, GAS_TIME)}),
+    done: (s) => s.t >= GAS_TIME,
+    values: (s, p) => {
+        const g = gasState(p.process, p.kfac, p.Tstart, s.t / GAS_TIME);
+        return {t: s.t, Vg: g.V * 1000, pg: g.p / 1000, Tg: g.T, Q: g.Q, Wg: g.W, dU: g.dU};
+    },
+    readouts: [{id: 'Vg', unit: 'L'}, {id: 'pg', unit: 'kPa'}, {id: 'Tg', unit: 'K'}, {id: 'Q', unit: 'J'},
+        {id: 'Wg', unit: 'J'}, {id: 'dU', unit: 'J'}],
+    graphs: [{x: 'Vg', y: ['pg'], zero: false}],
+    draw: (ctx, view, s, p, v) => {
+        // A cylinder: the piston rises with the volume (at most 125 L) and the gas is redder when hotter.
+        const top = 0.15 + v.Vg / 140 * 0.95;
+        const heat = Math.min(Math.max((v.Tg - 150) / 500, 0), 1);
+        ctx.save();
+        ctx.fillStyle = `rgba(239, 83, 80, ${0.12 + 0.5 * heat})`;
+        ctx.fillRect(view.X(-0.4), view.Y(top), view.S(0.8), view.S(top - 0.1));
+        ctx.fillStyle = COLORS.muted;
+        ctx.fillRect(view.X(-0.4), view.Y(top + 0.04), view.S(0.8), view.S(0.04));
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(view.X(-0.4), view.Y(1.15));
+        ctx.lineTo(view.X(-0.4), view.Y(0.1));
+        ctx.lineTo(view.X(0.4), view.Y(0.1));
+        ctx.lineTo(view.X(0.4), view.Y(1.15));
+        ctx.stroke();
+        ctx.restore();
+        line(ctx, [view.X(0), view.Y(top + 0.04), view.X(0), view.Y(Math.min(top + 0.3, 1.15))], COLORS.ink, 4);
+        label(ctx, `${formatNumber(v.Tg, 3)} K`, view.X(0.5), view.Y(0.4), {bold: true});
+        if (v.Q > 1) {
+            arrow(ctx, view.X(0), view.Y(0.0), view.X(0), view.Y(0.1), COLORS.acceleration);
+        }
+    },
+};
+
+/**
+ * A heat engine between a hot and a cold reservoir: the best possible efficiency is 1 − Tc/Th (Carnot), a real engine
+ * loses a share of it to friction and leaks.
+ *
+ * @param {{Th: number, Tc: number, Qin: number, loss: number}} p temperatures in K, heat in J, loss in percent
+ * @returns {{etamax: number, eta: number, Wout: number, Qc: number}} efficiencies in percent
+ */
+export const engineOutput = (p) => {
+    const etamax = 1 - p.Tc / p.Th;
+    const eta = etamax * (1 - p.loss / 100);
+    return {etamax: etamax * 100, eta: eta * 100, Wout: eta * p.Qin, Qc: (1 - eta) * p.Qin};
+};
+
+const engine = {
+    params: [
+        range('Th', 400, 900, 10, 600, 'K'),
+        range('Tc', 250, 400, 10, 300, 'K'),
+        range('Qin', 500, 5000, 100, 2000, 'J'),
+        range('loss', 0, 80, 5, 30, '%'),
+    ],
+    world: () => ({xmin: -1, xmax: 1, ymin: -0.1, ymax: 1.1}),
+    init: () => ({t: 0}),
+    values: (s, p) => engineOutput(p),
+    readouts: [{id: 'etamax', unit: '%'}, {id: 'eta', unit: '%'}, {id: 'Wout', unit: 'J'}, {id: 'Qc', unit: 'J'}],
+    graphs: [],
+    draw: (ctx, view, s, p, v) => {
+        // The hot reservoir on top, the engine in the middle and the cold reservoir below; the width of an arrow is the heat.
+        const unit = 22 / p.Qin;
+        ctx.save();
+        ctx.fillStyle = '#ef9a9a';
+        ctx.fillRect(view.X(-0.9), view.Y(1.05), view.S(1.8), view.S(0.2));
+        ctx.fillStyle = '#90caf9';
+        ctx.fillRect(view.X(-0.9), view.Y(0.2), view.S(1.8), view.S(0.2));
+        ctx.fillStyle = '#eceff1';
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2;
+        ctx.fillRect(view.X(-0.3), view.Y(0.72), view.S(0.6), view.S(0.35));
+        ctx.strokeRect(view.X(-0.3), view.Y(0.72), view.S(0.6), view.S(0.35));
+        ctx.restore();
+        line(ctx, [view.X(0), view.Y(0.85), view.X(0), view.Y(0.72)], COLORS.acceleration, Math.max(2, p.Qin * unit));
+        line(ctx, [view.X(0), view.Y(0.37), view.X(0), view.Y(0.2)], COLORS.acceleration, Math.max(2, v.Qc * unit));
+        line(ctx, [view.X(0.3), view.Y(0.545), view.X(0.75), view.Y(0.545)], '#fb8c00', Math.max(2, v.Wout * unit));
+        label(ctx, `${p.Th} K`, view.X(-0.85), view.Y(0.95), {bold: true});
+        label(ctx, `${p.Tc} K`, view.X(-0.85), view.Y(0.3), {bold: true});
+        label(ctx, `W = ${formatNumber(v.Wout, 3)} J`, view.X(0.52), view.Y(0.62), {align: 'center', bold: true});
+        label(ctx, `η = ${formatNumber(v.eta, 3)} %`, view.X(0), view.Y(0.52), {align: 'center', bold: true});
+    },
+};
+
 /** The simulations of the module, by id; the first is the default. */
-export const SIMS = {scales, expansion, water, calorimeter, phase, freezing, conduction, greenhouse};
+export const SIMS = {scales, expansion, water, calorimeter, phase, freezing, conduction, greenhouse, gasprocess, engine};

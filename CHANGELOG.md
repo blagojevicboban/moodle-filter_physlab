@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- 0.7.0, thermodynamics: the exercise `first-law` (one mole of monatomic gas through an isothermal, isobaric, isochoric or adiabatic process, with the p-V graph and the readouts of the heat Q, the work W and the change of internal energy; Q = ΔU + W holds in every process) and the exercise `heat-engine` (a heat engine between two reservoirs, the Carnot limit and the losses to friction), 84 presets in all.
+
 ## 0.6.0
 
 - 0.6.0, phase 5b, grade 2 optics, the microworld and astronomy: the modules `optics` (refraction with total
