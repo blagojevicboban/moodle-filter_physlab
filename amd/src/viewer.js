@@ -14,18 +14,20 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Viewer of PhysLab exercises: finds the embedded scenarios and shows their frame.
+ * Viewer of PhysLab exercises: finds the embedded scenarios and builds their workspaces.
  *
- * Version 0.1 has the engine but no simulation module yet: a valid exercise shows its title, grade and topic and says
- * that its module comes in a later version; an invalid one says what is wrong with it.
+ * A scenario whose module comes in a later version shows its title, grade and topic and says so; an invalid one says
+ * what is wrong with it.
  *
  * @module     filter_physlab/viewer
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {getString} from 'core/str';
-import {parseConfig, topicOf, TOPICS} from './schema';
+import {getString, getStrings} from 'core/str';
+import {parseConfig, topicOf, TOPICS, SCHEMA} from './schema';
+import {expand, presetById} from './presets';
+import {mount, stringKeys} from './workspace';
 
 const component = 'filter_physlab';
 
@@ -40,9 +42,13 @@ const readEmbed = (element) => {
     if (raw !== null) {
         return {...parseConfig(raw), preset: null};
     }
-    const preset = element.getAttribute('data-preset');
-    if (preset && /^[a-z0-9-]{1,64}$/.test(preset)) {
-        return {config: null, errors: [], preset};
+    const id = element.getAttribute('data-preset');
+    const preset = id ? presetById(id) : null;
+    if (preset) {
+        return {config: {schema: SCHEMA, module: preset.module, preset: preset.id}, errors: [], preset: null};
+    }
+    if (id && /^[a-z0-9-]{1,64}$/.test(id)) {
+        return {config: null, errors: [], preset: id};
     }
     return {config: null, errors: ['not_object'], preset: null};
 };
@@ -62,6 +68,42 @@ const paragraph = (text, className) => {
 };
 
 /**
+ * Fetch strings and return a lookup that fills {$a}.
+ *
+ * @param {string[]} keys
+ * @returns {Promise<Function>} str(key, a)
+ */
+const loadStrings = async(keys) => {
+    const values = await getStrings(keys.map((key) => ({key, component})));
+    const map = {};
+    keys.forEach((key, i) => {
+        map[key] = values[i];
+    });
+    return (key, a) => {
+        const value = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : key;
+        return a === undefined ? value : value.split('{$a}').join(String(a));
+    };
+};
+
+/**
+ * A card for an exercise that cannot be run (yet).
+ *
+ * @param {HTMLElement} element
+ * @param {string} title
+ * @param {HTMLElement[]} lines
+ */
+const card = (element, title, lines) => {
+    const frame = document.createElement('div');
+    frame.className = 'filter-physlab-workspace';
+    const heading = document.createElement('div');
+    heading.className = 'filter-physlab-title';
+    heading.textContent = title;
+    frame.appendChild(heading);
+    lines.forEach((line) => frame.appendChild(line));
+    element.replaceChildren(frame);
+};
+
+/**
  * Show one embedded exercise.
  *
  * @param {HTMLElement} element
@@ -69,32 +111,29 @@ const paragraph = (text, className) => {
 const show = async(element) => {
     element.setAttribute('data-physlab-ready', '1');
     const {config, errors, preset} = readEmbed(element);
-    const frame = document.createElement('div');
-    frame.className = 'filter-physlab-workspace';
-    const heading = document.createElement('div');
-    heading.className = 'filter-physlab-title';
-    frame.appendChild(heading);
-
     if (config) {
+        const run = expand(config);
+        if (run) {
+            mount(element, run, config, await loadStrings(stringKeys(run)));
+            return;
+        }
         const moduleName = await getString(`module_${config.module}`, component);
-        heading.textContent = config.title || moduleName;
         const topic = config.topic || topicOf(config.module);
-        const grade = config.grade || TOPICS[topic].grade;
         const where = await getString('where', component, {
-            grade,
+            grade: config.grade || TOPICS[topic].grade,
             topic: await getString(`topic_${topic}`, component),
         });
-        frame.appendChild(paragraph(where, 'filter-physlab-where'));
-        frame.appendChild(paragraph(await getString('notyet', component, moduleName), 'filter-physlab-notice'));
+        const notice = config.preset ? await getString('notyetpreset', component, config.preset)
+            : await getString('notyet', component, moduleName);
+        card(element, config.title || moduleName, [paragraph(where, 'filter-physlab-where'),
+            paragraph(notice, 'filter-physlab-notice')]);
     } else if (preset) {
-        heading.textContent = await getString('pluginname', component);
-        frame.appendChild(paragraph(await getString('notyetpreset', component, preset), 'filter-physlab-notice'));
+        card(element, await getString('pluginname', component),
+            [paragraph(await getString('notyetpreset', component, preset), 'filter-physlab-notice')]);
     } else {
-        heading.textContent = await getString('pluginname', component);
-        frame.appendChild(paragraph(await getString('error_config', component, errors.join(', ')),
-            'filter-physlab-error'));
+        card(element, await getString('pluginname', component),
+            [paragraph(await getString('error_config', component, errors.join(', ')), 'filter-physlab-error')]);
     }
-    element.replaceChildren(frame);
 };
 
 /**

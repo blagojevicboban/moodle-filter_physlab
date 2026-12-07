@@ -5,8 +5,8 @@ Jedna faza = jedan PR; merge i tag radi održavalac.
 
 - [x] **P0** — osnova sva 3 plugina, CI, šema `physlab-v1`, engine (`integrator`, `units`, `noise`, `fit`, `vector`)
   sa Node testovima i PHP kopijom u `qtype_physlab` (zajednički vektori u `tests/fixtures`).
-- [ ] **P1** — I razred, mehanika: `measure`, `kinematics`, `dynamics`, `energy`, `gravity`, grafici uživo, korak
-  „Predviđanje” (POE); ~20 preseta + vežbe I‑1 (brzina reakcije) i I‑2 (održanje energije, klatno).
+- [x] **P1** — I razred, mehanika: `measure`, `kinematics`, `dynamics`, `energy`, `gravity`, grafici uživo, korak
+  „Predviđanje” (POE); 24 preseta + vežbe I‑1 (brzina reakcije) i I‑2 (održanje energije, klatno).
 - [ ] **P2** — I razred, toplota i elektricitet: `thermal`, `fluids`, `electrostatics`, ugradnja ElectroLab preseta;
   vežbe I‑3, I‑4, I‑5.
 - [ ] **P3** — `tiny_physlab`: modal sa filtrom razred → tema → preset, parametri i režim.

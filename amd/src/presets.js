@@ -1,0 +1,106 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Ready exercises. Title, task, hints and the predict-observe-explain question of a preset come from the language
+ * strings preset_<id>_title, _task, _hint<n>, _poe, _poe<n> and _explain.
+ *
+ * @module     filter_physlab/presets
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import {SIMS as measure} from './modules/measure';
+import {SIMS as kinematics} from './modules/kinematics';
+import {SIMS as dynamics} from './modules/dynamics';
+import {SIMS as energy} from './modules/energy';
+import {SIMS as gravity} from './modules/gravity';
+
+/** The simulations by module. Modules of later phases are missing. */
+export const MODULE_SIMS = {measure, kinematics, dynamics, energy, gravity};
+
+/**
+ * The ready exercises: module, simulation, mode, parameters, number of hints, and for poe the number of options and
+ * the index (from 1) of the right one.
+ */
+export const PRESETS = [
+    {id: 'units-convert', module: 'measure', sim: 'convert', mode: 'sandbox', hints: 2},
+    {id: 'measure-ruler', module: 'measure', sim: 'repeat', mode: 'lab', params: {instrument: 'ruler'}, hints: 2},
+    {id: 'measure-stopwatch', module: 'measure', sim: 'repeat', mode: 'lab', params: {instrument: 'stopwatch'}, hints: 2},
+    {id: 'vector-add', module: 'measure', sim: 'vectors', mode: 'sandbox', hints: 2},
+    {id: 'uniform-motion', module: 'kinematics', sim: 'cart', mode: 'sandbox', params: {v0: 2, a: 0}, hints: 2},
+    {id: 'accelerated-motion', module: 'kinematics', sim: 'cart', mode: 'sandbox', params: {v0: 0, a: 1}, hints: 2},
+    {id: 'braking', module: 'kinematics', sim: 'cart', mode: 'sandbox', params: {v0: 20, a: -4, stop: true}, hints: 2},
+    {id: 'relative-velocity', module: 'kinematics', sim: 'river', mode: 'sandbox', hints: 2},
+    {id: 'newton-second', module: 'dynamics', sim: 'slope', mode: 'poe', params: {angle: 0, mu: 0, F: 10, m: 2},
+        poe: {options: 3, answer: 3}, hints: 1},
+    {id: 'friction-horizontal', module: 'dynamics', sim: 'slope', mode: 'sandbox', params: {angle: 0, mu: 0.3, F: 5},
+        hints: 2},
+    {id: 'inclined-plane', module: 'dynamics', sim: 'slope', mode: 'sandbox', params: {angle: 25, mu: 0.2, F: 0},
+        hints: 2},
+    {id: 'forces-diagram', module: 'dynamics', sim: 'slope', mode: 'demo', params: {angle: 30, mu: 0.7, F: 0}, hints: 2},
+    {id: 'newton-third', module: 'dynamics', sim: 'carts', mode: 'poe', poe: {options: 3, answer: 3}, hints: 1},
+    {id: 'lift-weight', module: 'dynamics', sim: 'lift', mode: 'sandbox', hints: 2},
+    {id: 'weightlessness', module: 'dynamics', sim: 'lift', mode: 'poe', params: {profile: 'freefall'},
+        poe: {options: 3, answer: 1}, hints: 1},
+    {id: 'energy-pendulum', module: 'energy', sim: 'pendulum', mode: 'sandbox', hints: 2},
+    {id: 'loop-the-loop', module: 'energy', sim: 'loop', mode: 'poe', poe: {options: 3, answer: 2}, hints: 2},
+    {id: 'lever', module: 'energy', sim: 'lever', mode: 'sandbox', hints: 2},
+    {id: 'inclined-plane-machine', module: 'energy', sim: 'machine', mode: 'sandbox', hints: 2},
+    {id: 'newton-tube', module: 'gravity', sim: 'tube', mode: 'poe', params: {air: false}, poe: {options: 3, answer: 3},
+        hints: 1},
+    {id: 'projectile', module: 'gravity', sim: 'throw', mode: 'sandbox', hints: 2},
+    {id: 'gravitation', module: 'gravity', sim: 'gravitation', mode: 'sandbox', hints: 2},
+    {id: 'lab-reaction-time', module: 'gravity', sim: 'reaction', mode: 'lab', hints: 2},
+    {id: 'lab-energy-pendulum', module: 'energy', sim: 'pendulum_lab', mode: 'lab', hints: 2},
+];
+
+/**
+ * A preset by id.
+ *
+ * @param {string} id
+ * @returns {Object|null}
+ */
+export const presetById = (id) => PRESETS.find((p) => p.id === id) || null;
+
+/**
+ * Turn a scenario into what the workspace runs: the preset's settings under the scenario's own.
+ *
+ * @param {Object} config physlab-v1 scenario, valid
+ * @returns {{module: string, simId: string, sim: Object, preset: Object|null, mode: string, params: Object,
+ *     title: string|null, hints: string[]}|null} null when the module has no simulation yet, the simulation is unknown,
+ *     or the preset is unknown or of another module
+ */
+export const expand = (config) => {
+    const preset = config.preset ? presetById(config.preset) : null;
+    const sims = MODULE_SIMS[config.module];
+    if (!sims || (config.preset && (!preset || preset.module !== config.module))) {
+        return null;
+    }
+    const simId = config.sim || (preset ? preset.sim : Object.keys(sims)[0]);
+    if (!Object.prototype.hasOwnProperty.call(sims, simId)) {
+        return null;
+    }
+    return {
+        module: config.module,
+        simId,
+        sim: sims[simId],
+        preset,
+        mode: config.mode || (preset ? preset.mode : 'sandbox'),
+        params: {...(preset ? preset.params : {}), ...(config.params || {})},
+        title: config.title || null,
+        hints: Array.isArray(config.hints) ? config.hints : [],
+    };
+};
