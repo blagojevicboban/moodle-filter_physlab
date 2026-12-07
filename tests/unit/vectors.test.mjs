@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {noiseVectors, unitVectors, fitVectors} from '../fixtures/make-vectors.mjs';
+import {noiseVectors, unitVectors, fitVectors, labVectors} from '../fixtures/make-vectors.mjs';
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../fixtures');
 const load = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
@@ -37,6 +37,10 @@ test('noise vectors are up to date', () => {
 
 test('unit vectors are up to date', () => {
     assert.deepEqual(json(unitVectors()), load('units-vectors.json'));
+});
+
+test('lab vectors are up to date', () => {
+    assert.deepEqual(json(labVectors()), load('lab-vectors.json'));
 });
 
 test('fit vectors are up to date', () => {
