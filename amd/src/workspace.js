@@ -286,6 +286,62 @@ const heading = (frame, run, str) => {
 };
 
 /**
+ * Tell the page about the exercise: a bubbling event physlab:<type> on the embed (qtype_physlab listens).
+ *
+ * @param {HTMLElement} element the embed
+ * @param {string} type table, prediction or observed
+ * @param {Object} detail
+ */
+const notify = (element, type, detail) => {
+    element.dispatchEvent(new CustomEvent(`physlab:${type}`, {bubbles: true, detail}));
+};
+
+/**
+ * Rows of measurements saved with the embed (data-rows, JSON): only rows whose columns are all numbers, none without
+ * columns (an exercise without a table).
+ *
+ * @param {HTMLElement} element the embed
+ * @param {Object[]} columns the columns of the table
+ * @returns {Object[]}
+ */
+export const savedRows = (element, columns) => {
+    let data = null;
+    try {
+        data = JSON.parse(element.dataset.rows || '[]');
+    } catch (e) {
+        return [];
+    }
+    if (!Array.isArray(data) || !columns.length) {
+        return [];
+    }
+    return data.filter((row) => row && typeof row === 'object'
+        && columns.every((c) => typeof row[c.id] === 'number' && Number.isFinite(row[c.id])))
+        .slice(0, 200).map((row) => Object.fromEntries(columns.map((c) => [c.id, row[c.id]])));
+};
+
+/**
+ * The rows the table starts with: those saved with the embed, none for an exercise without a table.
+ *
+ * @param {HTMLElement} element the embed
+ * @param {Object} sim the simulation
+ * @param {Object} p the values of the parameters
+ * @returns {Object[]}
+ */
+const initialRows = (element, sim, p) => (sim.table ? savedRows(element, tableColumns(sim, p)) : []);
+
+/**
+ * The prediction saved with the embed (data-prediction), if it is one of the options of the poe step.
+ *
+ * @param {HTMLElement} element the embed
+ * @param {Object|null} poe the poe step of the preset
+ * @returns {number|null} 1 .. number of options
+ */
+export const savedPrediction = (element, poe) => {
+    const saved = Number(element.dataset.prediction);
+    return poe && Number.isInteger(saved) && saved >= 1 && saved <= poe.options ? saved : null;
+};
+
+/**
  * Build the workspace of an exercise in an element.
  *
  * @param {HTMLElement} element the embed
@@ -300,7 +356,8 @@ export const mount = (element, run, config, str) => {
     let p = paramValues(sim.params, run.params);
     let state = sim.init(p, rng);
     let samples = [];
-    let rows = [];
+    const presetId = preset ? preset.id : null;
+    let rows = initialRows(element, sim, p);
     let running = false;
     let speed = 1;
     let lastFrame = 0;
@@ -335,16 +392,27 @@ export const mount = (element, run, config, str) => {
             if (!chosen) {
                 return;
             }
-            prediction = Number(chosen.value);
-            poeBox.querySelectorAll('input').forEach((input) => {
-                input.disabled = true;
-            });
-            lock.disabled = true;
-            poeBox.appendChild(el('div', 'filter-physlab-poe-note', str('runtoobserve')));
-            updateButtons();
+            lockPrediction(Number(chosen.value));
         });
         poeBox.appendChild(lock);
         frame.appendChild(poeBox);
+    }
+
+    /**
+     * Lock a prediction: the options are disabled and the experiment can run.
+     *
+     * @param {number} choice 1 .. number of options
+     */
+    function lockPrediction(choice) {
+        prediction = choice;
+        poeBox.querySelectorAll('input').forEach((input) => {
+            input.checked = Number(input.value) === choice;
+            input.disabled = true;
+        });
+        poeBox.querySelector('button').disabled = true;
+        poeBox.appendChild(el('div', 'filter-physlab-poe-note', str('runtoobserve')));
+        notify(element, 'prediction', {preset: preset.id, prediction: choice});
+        updateButtons();
     }
 
     const body = el('div', 'filter-physlab-body');
@@ -422,6 +490,7 @@ export const mount = (element, run, config, str) => {
             state = result.state;
             if (result.row) {
                 rows.push(result.row);
+                notify(element, 'table', {preset: presetId, rows: rows.map((row) => ({...row}))});
                 renderTable();
             }
             render();
@@ -518,8 +587,12 @@ export const mount = (element, run, config, str) => {
         result.appendChild(el('p', '', str('yourprediction', str(`preset_${preset.id}_poe${prediction}`))));
         result.appendChild(el('p', prediction === poe.answer ? 'text-success' : 'text-danger',
             str('rightanswer', str(`preset_${preset.id}_poe${poe.answer}`))));
-        result.appendChild(el('p', '', `${str('explanation')}: ${str(`preset_${preset.id}_explain`)}`));
+        // A question that asks for the explanation itself embeds the exercise with data-explain="0".
+        if (element.dataset.explain !== '0') {
+            result.appendChild(el('p', '', `${str('explanation')}: ${str(`preset_${preset.id}_explain`)}`));
+        }
         poeBox.appendChild(result);
+        notify(element, 'observed', {preset: preset.id, prediction});
     }
 
     /**
@@ -652,6 +725,7 @@ export const mount = (element, run, config, str) => {
         clear.type = 'button';
         clear.addEventListener('click', () => {
             rows = [];
+            notify(element, 'table', {preset: presetId, rows: []});
             renderTable();
             render();
         });
@@ -662,6 +736,11 @@ export const mount = (element, run, config, str) => {
         renderTable();
     }
     reset();
+    // A prediction saved earlier (a question that is opened again) is locked straight away.
+    const saved = savedPrediction(element, poe);
+    if (saved !== null) {
+        lockPrediction(saved);
+    }
     if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(() => render()).observe(stageBox);
     }

@@ -16,6 +16,10 @@
 /**
  * Viewer of PhysLab exercises: finds the embedded scenarios and builds their workspaces.
  *
+ * An embed by preset may also carry data-seed (the seed of the measurement noise and hidden values), data-rows
+ * (measurements saved earlier, JSON), data-prediction (a locked prediction) and data-explain="0" (do not show the
+ * explanation of a poe exercise); the workspace sends physlab:table, physlab:prediction and physlab:observed events.
+ *
  * A scenario whose module comes in a later version shows its title, grade and topic and says so; an invalid one says
  * what is wrong with it.
  *
@@ -46,7 +50,13 @@ const readEmbed = (element) => {
     const id = element.getAttribute('data-preset');
     const preset = id ? presetById(id) : null;
     if (preset) {
-        return {config: {schema: SCHEMA, module: preset.module, preset: preset.id}, errors: [], preset: null};
+        const config = {schema: SCHEMA, module: preset.module, preset: preset.id};
+        // A question gives each attempt its own seed, so the server knows the hidden values of the exercise.
+        const seed = element.getAttribute('data-seed');
+        if (seed !== null && /^\d{1,10}$/.test(seed) && Number(seed) < 4294967296) {
+            config.seed = Number(seed);
+        }
+        return {config, errors: [], preset: null};
     }
     if (id && /^[a-z0-9-]{1,64}$/.test(id)) {
         return {config: null, errors: [], preset: id};

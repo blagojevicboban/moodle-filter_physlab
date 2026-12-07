@@ -15,7 +15,9 @@
 
 /**
  * Writes the vectors that the JavaScript engine and the PHP copy in qtype_physlab are both tested against:
- * node --import ./tests/register.mjs tests/fixtures/make-vectors.mjs, then copy the three files to qtype_physlab.
+ * node --import ./tests/register.mjs tests/fixtures/make-vectors.mjs, then copy the four files to qtype_physlab.
+ * lab-vectors.json holds measurements of the laboratory exercises as students get them: the PHP checks must accept
+ * every row and compute the same summary.
  *
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -26,6 +28,10 @@ import {fileURLToPath} from 'node:url';
 import {createRng, hashSeed, reading} from '../../amd/src/engine/noise.js';
 import {parseQuantity, convert} from '../../amd/src/engine/units.js';
 import {linearFit, originFit, mean, stdev} from '../../amd/src/engine/fit.js';
+import {SIMS as electro} from '../../amd/src/modules/electrostatics.js';
+import {SIMS as energy} from '../../amd/src/modules/energy.js';
+import {SIMS as thermal, freezerStep} from '../../amd/src/modules/thermal.js';
+import {SIMS as gravity, RULER, reactionTime} from '../../amd/src/modules/gravity.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -94,9 +100,76 @@ export const fitVectors = () => {
     };
 };
 
+/**
+ * Measurements of the laboratory exercises, as the workspace makes them: one seed per case, the first numbers of the
+ * generator go to the hidden values (init), then one reading per press of Measure.
+ *
+ * @returns {Object[]} {preset, seed, rows, summary: {id: value}, truth}
+ */
+export const labVectors = () => {
+    const cases = [];
+    const add = (preset, seed, sim, rows, p, truth = {}) => {
+        const summary = {};
+        sim.table.summary(rows, p).forEach((s) => {
+            summary[s.id] = s.value;
+        });
+        cases.push({preset, seed, rows, summary, truth});
+    };
+    const measure = (sim, state, p, rng) => sim.actions.find((a) => a.id === 'measure').run(state, p, rng).row;
+    [1, 7, 12345, 4000000000].forEach((seed) => {
+        const rng = createRng(seed);
+        const state = electro.ohm.init({U: 3}, rng);
+        const rows = [1, 2.5, 4, 5.5, 7, 8.5, 10, 12].map((U) => measure(electro.ohm, state, {U}, rng));
+        add('lab-ohm', seed, electro.ohm, rows, {U: 12}, {R: state.R});
+    });
+    [3, 99].forEach((seed) => {
+        const rng = createRng(seed);
+        const rows = [];
+        [[1, 0.2, 10], [1, 0.2, 30], [0.5, 0.5, 45], [1.5, 0.1, 60], [1, 0.2, 70]].forEach(([L, m, theta0]) => {
+            const p = {L, m, theta0};
+            rows.push(measure(energy.pendulum_lab, energy.pendulum_lab.init(p, rng), p, rng));
+        });
+        add('lab-energy-pendulum', seed, energy.pendulum_lab, rows, {});
+    });
+    [5, 77].forEach((seed) => {
+        const rng = createRng(seed);
+        const rows = [];
+        [[0.1, 80, 0.2, 20, 30], [0.2, 60, 0.2, 10, 45], [0.05, 90, 0.4, 25, 60], [0.3, 45, 0.1, 5, 89],
+            [0.15, 70, 0.15, 15, 20]].forEach(([m1, T1, m2, T2, t]) => {
+            rows.push(measure(thermal.calorimeter, {t}, {m1, T1, m2, T2}, rng));
+        });
+        add('lab-mixing-water', seed, thermal.calorimeter, rows, {});
+    });
+    [11, 2024].forEach((seed) => {
+        const rng = createRng(seed);
+        const rows = [];
+        [0, 20, 40, 60, 80, 100].forEach((salt, i) => {
+            const p = {salt};
+            let state = thermal.freezing.init(p, rng);
+            // Early on the plateau, as a student reads it; the step limit keeps a case that never freezes finite.
+            const frozen = 0.02 + 0.03 * i;
+            for (let step = 0; state.frozen < frozen && step < 100000; step++) {
+                state = freezerStep(state, p, 0.002);
+            }
+            rows.push(measure(thermal.freezing, state, p, rng));
+        });
+        add('lab-salt-freezing', seed, thermal.freezing, rows, {});
+    });
+    [8, 31].forEach((seed) => {
+        const rng = createRng(seed);
+        const rows = Array.from({length: 10}, () => {
+            const d = reading(rng, rng.uniform(0.08, 0.3), {resolution: RULER.resolution});
+            return {d, t: reactionTime(d)};
+        });
+        add('lab-reaction-time', seed, gravity.reaction, rows, {});
+    });
+    return cases;
+};
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
     const write = (name, data) => fs.writeFileSync(path.join(dir, name), JSON.stringify(data, null, 2) + '\n');
     write('noise-vectors.json', noiseVectors());
     write('units-vectors.json', unitVectors());
     write('fit-vectors.json', fitVectors());
+    write('lab-vectors.json', labVectors());
 }
