@@ -91,6 +91,7 @@ export const PRESETS = [
     {id: 'greenhouse-effect', module: 'thermal', sim: 'greenhouse', mode: 'sandbox', hints: 2},
     {id: 'first-law', module: 'thermal', sim: 'gasprocess', mode: 'sandbox', hints: 2},
     {id: 'heat-engine', module: 'thermal', sim: 'engine', mode: 'sandbox', hints: 2},
+    {id: 'project-led-lamp', module: 'thermal', sim: 'lamps', mode: 'sandbox', hints: 2},
     {id: 'lab-salt-freezing', module: 'thermal', sim: 'freezing', mode: 'lab', hints: 2},
     {id: 'lab-mixing-water', module: 'thermal', sim: 'calorimeter', mode: 'lab', hints: 2},
     {id: 'coulomb-law', module: 'electrostatics', sim: 'coulomb', mode: 'sandbox', hints: 2},

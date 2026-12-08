@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- 0.8.0, project exercise `project-led-lamp` (thermal module, simulation `lamps`): four lamps that give the same light (incandescent, halogen, compact fluorescent, LED), their power, efficacy, electricity per year, number of lamps bought and total cost over the years, with bars to compare; hours per day, price of electricity and years can be changed. 85 presets in all.
+
 ## 0.7.0
 
 - 0.7.0, thermodynamics: the exercise `first-law` (one mole of monatomic gas through an isothermal, isobaric, isochoric or adiabatic process, with the p-V graph and the readouts of the heat Q, the work W and the change of internal energy; Q = ΔU + W holds in every process) and the exercise `heat-engine` (a heat engine between two reservoirs, the Carnot limit and the losses to friction), 84 presets in all.
