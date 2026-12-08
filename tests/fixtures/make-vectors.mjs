@@ -35,6 +35,7 @@ import {SIMS as gravity, RULER, reactionTime} from '../../amd/src/modules/gravit
 import {SIMS as magnetism} from '../../amd/src/modules/magnetism.js';
 import {SIMS as oscillations} from '../../amd/src/modules/oscillations.js';
 import {SIMS as optics} from '../../amd/src/modules/optics.js';
+import {SIMS as measureSims} from '../../amd/src/modules/measure.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -186,6 +187,22 @@ export const labVectors = () => {
         const state = sim.init({Lwall: 1}, rng);
         const rows = [1, 2, 3.5, 5, 7, 8.5, 10].map((Lwall) => measure(sim, state, {Lwall}, rng));
         add('lab-laser-divergence', seed, sim, rows, {}, {theta: state.theta});
+    });
+    ['ruler', 'stopwatch'].forEach((instrument) => {
+        [5, 77].forEach((seed) => {
+            const rng = createRng(seed);
+            const sim = measureSims.repeat;
+            const p = {instrument};
+            let state = sim.init(p, rng);
+            const truth = state.truth;
+            const rows = [];
+            for (let i = 0; i < 10; i++) {
+                const result = sim.actions[0].run(state, p, rng);
+                state = result.state;
+                rows.push(result.row);
+            }
+            add('measure-' + instrument, seed, sim, rows, p, {truth});
+        });
     });
     return cases;
 };
