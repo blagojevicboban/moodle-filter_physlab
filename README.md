@@ -8,7 +8,7 @@ eight laboratory exercises of the curriculum.
 PhysLab is a family of three plugins: `filter_physlab` (this one: the simulations), `tiny_physlab` (a TinyMCE button
 that inserts exercises) and `qtype_physlab` (quiz questions graded on the server).
 
-**Status: 0.7.0 alpha (thermodynamics added).** Grade 1: units and measurement, kinematics, dynamics, energy and gravitation,
+**Status: 0.8.0 alpha (first project exercise added).** Grade 1: units and measurement, kinematics, dynamics, energy and gravitation,
 fluids, heat and electrostatics, with live graphs, the predict-observe-explain step and the five laboratory exercises of
 the first grade. Grade 2: electromagnetism, oscillations, waves and sound, optics (refraction, mirrors, lenses), photons and atoms,
 radioactive decay and shielding, and astronomy (Kepler's laws, the Solar System in a model, Hubble's law), with all

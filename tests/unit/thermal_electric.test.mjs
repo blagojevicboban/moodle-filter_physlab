@@ -22,7 +22,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SIMS as thermal, scalesOf, expanded, RING_BALL, waterDensity, mixtureAt, balanceTemperature, heatingStages,
-    heatedTo, freezingPoint, freezerStep, wallLoss, surfaceTemperature, L_FUSION, gasState, engineOutput, R_GAS} from '../../amd/src/modules/thermal.js';
+    heatedTo, freezingPoint, freezerStep, wallLoss, surfaceTemperature, L_FUSION, gasState, engineOutput, R_GAS, lampCost} from '../../amd/src/modules/thermal.js';
 import {SIMS as fluids, airPressure, immersed, capillaryRise, ATMOSPHERE, LIQUIDS} from '../../amd/src/modules/fluids.js';
 import {SIMS as electro, coulombForce, fieldAt, cageField, leafCharge, leafAngle, RESISTORS, COULOMB, BREAKDOWN}
     from '../../amd/src/modules/electrostatics.js';
@@ -227,4 +227,19 @@ test("Ohm's law exercise: the fit through the origin finds the hidden resistance
     const [fit, error] = sim.table.summary(rows);
     assert.ok(Math.abs(fit.value - s.R) / s.R < 0.03, `${fit.value} vs ${s.R}`);
     assert.ok(error.value > 0 && error.value < s.R * 0.03);
+});
+
+test('lamps: the same light, the LED uses the least electricity and is the cheapest over ten years', () => {
+    const p = {hours: 3, price: 0.15, years: 10};
+    const bulb = lampCost('incandescent', p);
+    const led = lampCost('led', p);
+    assert.ok(near(bulb.Eyear, 60 * 3 * 365 / 1000));
+    assert.ok(near(led.eff, 100) && near(bulb.eff, 800 / 60));
+    assert.equal(bulb.n, Math.ceil(3 * 365 * 10 / 1000));
+    assert.equal(led.n, 1);
+    assert.ok(near(led.total, led.Eyear * 0.15 * 10 + 3));
+    assert.ok(led.total < bulb.total);
+    // Used a few minutes a year the cheap bulb wins: one lamp each, and the bulb costs less to buy.
+    const rare = {hours: 1, price: 0.05, years: 1};
+    assert.ok(lampCost('incandescent', rare).total < lampCost('led', rare).total);
 });

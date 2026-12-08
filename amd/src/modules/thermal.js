@@ -716,5 +716,66 @@ const engine = {
     },
 };
 
+/** Lamps that give the same light, about 800 lm: power in W, price in euro and life in hours. */
+export const LAMPS = {
+    incandescent: {P: 60, price: 0.8, life: 1000},
+    halogen: {P: 43, price: 2, life: 2000},
+    cfl: {P: 13, price: 4, life: 8000},
+    led: {P: 8, price: 3, life: 25000},
+};
+
+/** The light of every lamp in lm. */
+export const LAMP_LIGHT = 800;
+
+/**
+ * The cost of the light of one lamp type over some years: electricity and the lamps bought to replace the burnt ones.
+ *
+ * @param {string} lamp key of LAMPS
+ * @param {{hours: number, price: number, years: number}} p hours per day, price of 1 kWh in euro, years
+ * @returns {{P: number, eff: number, Eyear: number, costyear: number, n: number, total: number}} W, lm/W, kWh, euro
+ */
+export const lampCost = (lamp, p) => {
+    const l = LAMPS[lamp];
+    const Eyear = l.P * p.hours * 365 / 1000;
+    const n = Math.ceil(p.hours * 365 * p.years / l.life);
+    return {P: l.P, eff: LAMP_LIGHT / l.P, Eyear, costyear: Eyear * p.price, n,
+        total: Eyear * p.price * p.years + n * l.price};
+};
+
+const lamps = {
+    params: [
+        select('lamp', Object.keys(LAMPS), 'incandescent'),
+        range('hours', 1, 12, 1, 3, 'h'),
+        range('price', 0.05, 0.4, 0.01, 0.15, '€/kWh'),
+        range('years', 1, 20, 1, 10, ''),
+    ],
+    world: () => ({xmin: 0, xmax: 4, ymin: -0.1, ymax: 1.2}),
+    init: () => ({t: 0}),
+    values: (s, p) => {
+        const c = lampCost(p.lamp, p);
+        return {Plamp: c.P, eff: c.eff, Eyear: c.Eyear, costyear: c.costyear, nlamps: c.n, total: c.total};
+    },
+    readouts: [{id: 'Plamp', unit: 'W'}, {id: 'eff', unit: 'lm/W'}, {id: 'Eyear', unit: 'kWh'}, {id: 'costyear', unit: '€'},
+        {id: 'nlamps', unit: ''}, {id: 'total', unit: '€'}],
+    graphs: [],
+    draw: (ctx, view, s, p) => {
+        // The total cost of the four lamps as bars, the chosen one in colour.
+        const keys = Object.keys(LAMPS);
+        const totals = keys.map((k) => lampCost(k, p).total);
+        const top = Math.max(...totals);
+        keys.forEach((k, i) => {
+            const h = totals[i] / top;
+            ctx.save();
+            ctx.fillStyle = k === p.lamp ? '#fb8c00' : '#cfd8dc';
+            ctx.fillRect(view.X(i + 0.2), view.Y(0.1 + h), view.S(0.6), view.S(h));
+            ctx.restore();
+            label(ctx, `${formatNumber(totals[i], 3)} €`, view.X(i + 0.5), view.Y(0.1 + h) - 8,
+                {align: 'center', bold: k === p.lamp});
+            label(ctx, `${LAMPS[k].P} W`, view.X(i + 0.5), view.Y(0.02), {align: 'center', size: 11, color: COLORS.muted});
+        });
+    },
+};
+
 /** The simulations of the module, by id; the first is the default. */
-export const SIMS = {scales, expansion, water, calorimeter, phase, freezing, conduction, greenhouse, gasprocess, engine};
+export const SIMS = {scales, expansion, water, calorimeter, phase, freezing, conduction, greenhouse, gasprocess, engine,
+    lamps};
