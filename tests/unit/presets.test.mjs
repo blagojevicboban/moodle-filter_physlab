@@ -25,11 +25,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PRESETS, MODULE_SIMS, expand, presetById} from '../../amd/src/presets.js';
-import {stringKeys} from '../../amd/src/workspace.js';
+import {stringKeys} from '../../amd/src/workspace-lazy.js';
 import {validate, MODULES} from '../../amd/src/schema.js';
 import {paramValues} from '../../amd/src/modules/common.js';
 import {createRng} from '../../amd/src/engine/noise.js';
-import {makeView} from '../../amd/src/ui/draw.js';
+import {makeView} from '../../amd/src/ui/draw-lazy.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 

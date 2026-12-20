@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 - 2026-12-20
+
+- Faster pages on the whole site: the internal modules are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages that use the plugin.
+
 ## 0.8.0
 
 - 0.8.0, project exercise `project-led-lamp` (thermal module, simulation `lamps`): four lamps that give the same light (incandescent, halogen, compact fluorescent, LED), their power, efficacy, electricity per year, number of lamps bought and total cost over the years, with bars to compare; hours per day, price of electricity and years can be changed. 85 presets in all.

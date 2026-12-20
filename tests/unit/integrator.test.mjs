@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {eulerStep, rk4Step, verletStep, simulate} from '../../amd/src/engine/integrator.js';
+import {eulerStep, rk4Step, verletStep, simulate} from '../../amd/src/engine/integrator-lazy.js';
 
 const g = 9.81;
 const fall = (t, y) => [y[1], -g];

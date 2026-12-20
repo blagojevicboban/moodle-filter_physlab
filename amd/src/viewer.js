@@ -31,8 +31,8 @@
 import {getString, getStrings} from 'core/str';
 import {parseConfig, topicOf, TOPICS, SCHEMA} from './schema';
 import {expand, presetById} from './presets';
-import {mount, stringKeys} from './workspace';
-import {setDecimalSeparator} from './ui/draw';
+import {mount, stringKeys} from './workspace-lazy';
+import {setDecimalSeparator} from './ui/draw-lazy';
 
 const component = 'filter_physlab';
 

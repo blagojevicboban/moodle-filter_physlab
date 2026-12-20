@@ -22,21 +22,21 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {SIMS as measure} from './modules/measure';
-import {SIMS as kinematics} from './modules/kinematics';
-import {SIMS as dynamics} from './modules/dynamics';
-import {SIMS as energy} from './modules/energy';
-import {SIMS as gravity} from './modules/gravity';
-import {SIMS as fluids} from './modules/fluids';
-import {SIMS as thermal} from './modules/thermal';
-import {SIMS as electrostatics} from './modules/electrostatics';
-import {SIMS as magnetism} from './modules/magnetism';
-import {SIMS as oscillations} from './modules/oscillations';
-import {SIMS as waves} from './modules/waves';
-import {SIMS as optics} from './modules/optics';
-import {SIMS as quantum} from './modules/quantum';
-import {SIMS as nuclear} from './modules/nuclear';
-import {SIMS as astro} from './modules/astro';
+import {SIMS as measure} from './modules/measure-lazy';
+import {SIMS as kinematics} from './modules/kinematics-lazy';
+import {SIMS as dynamics} from './modules/dynamics-lazy';
+import {SIMS as energy} from './modules/energy-lazy';
+import {SIMS as gravity} from './modules/gravity-lazy';
+import {SIMS as fluids} from './modules/fluids-lazy';
+import {SIMS as thermal} from './modules/thermal-lazy';
+import {SIMS as electrostatics} from './modules/electrostatics-lazy';
+import {SIMS as magnetism} from './modules/magnetism-lazy';
+import {SIMS as oscillations} from './modules/oscillations-lazy';
+import {SIMS as waves} from './modules/waves-lazy';
+import {SIMS as optics} from './modules/optics-lazy';
+import {SIMS as quantum} from './modules/quantum-lazy';
+import {SIMS as nuclear} from './modules/nuclear-lazy';
+import {SIMS as astro} from './modules/astro-lazy';
 
 /** The simulations by module. */
 export const MODULE_SIMS = {measure, kinematics, dynamics, energy, gravity, fluids, thermal, electrostatics, magnetism,

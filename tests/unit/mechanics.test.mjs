@@ -21,13 +21,13 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cartAt, crossing} from '../../amd/src/modules/kinematics.js';
-import {slopeForces, slopeStep, cartsAt, scaleReading, liftAcceleration, PUSH_TIME} from '../../amd/src/modules/dynamics.js';
+import {cartAt, crossing} from '../../amd/src/modules/kinematics-lazy.js';
+import {slopeForces, slopeStep, cartsAt, scaleReading, liftAcceleration, PUSH_TIME} from '../../amd/src/modules/dynamics-lazy.js';
 import {SIMS as energy, pendulumEnergy, pendulumDerivative, minimumLoopHeight, leverTorques, rampMachine, gateMeasurement,
-    trackAt} from '../../amd/src/modules/energy.js';
-import {SIMS as gravity, tubeStep, projectile, surfaceGravity, reactionTime, RULER} from '../../amd/src/modules/gravity.js';
-import {convertQuantity, siUnit, resultant} from '../../amd/src/modules/measure.js';
-import {rk4Step} from '../../amd/src/engine/integrator.js';
+    trackAt} from '../../amd/src/modules/energy-lazy.js';
+import {SIMS as gravity, tubeStep, projectile, surfaceGravity, reactionTime, RULER} from '../../amd/src/modules/gravity-lazy.js';
+import {convertQuantity, siUnit, resultant} from '../../amd/src/modules/measure-lazy.js';
+import {rk4Step} from '../../amd/src/engine/integrator-lazy.js';
 import {createRng} from '../../amd/src/engine/noise.js';
 import {paramValues, G0} from '../../amd/src/modules/common.js';
 

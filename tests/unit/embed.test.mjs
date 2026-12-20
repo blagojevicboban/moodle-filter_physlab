@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {savedRows, savedPrediction} from '../../amd/src/workspace.js';
+import {savedRows, savedPrediction} from '../../amd/src/workspace-lazy.js';
 
 const embed = (dataset) => ({dataset});
 const columns = [{id: 'U'}, {id: 'I'}];

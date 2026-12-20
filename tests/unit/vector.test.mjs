@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {vec, add, sub, scale, dot, cross, length, angle, fromPolar, normalize, rotate} from '../../amd/src/engine/vector.js';
+import {vec, add, sub, scale, dot, cross, length, angle, fromPolar, normalize, rotate} from '../../amd/src/engine/vector-lazy.js';
 
 const near = (a, b) => Math.abs(a.x - b.x) < 1e-12 && Math.abs(a.y - b.y) < 1e-12;
 

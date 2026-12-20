@@ -22,10 +22,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SIMS as thermal, scalesOf, expanded, RING_BALL, waterDensity, mixtureAt, balanceTemperature, heatingStages,
-    heatedTo, freezingPoint, freezerStep, wallLoss, surfaceTemperature, L_FUSION, gasState, engineOutput, R_GAS, lampCost} from '../../amd/src/modules/thermal.js';
-import {SIMS as fluids, airPressure, immersed, capillaryRise, ATMOSPHERE, LIQUIDS} from '../../amd/src/modules/fluids.js';
+    heatedTo, freezingPoint, freezerStep, wallLoss, surfaceTemperature, L_FUSION, gasState, engineOutput, R_GAS, lampCost} from '../../amd/src/modules/thermal-lazy.js';
+import {SIMS as fluids, airPressure, immersed, capillaryRise, ATMOSPHERE, LIQUIDS} from '../../amd/src/modules/fluids-lazy.js';
 import {SIMS as electro, coulombForce, fieldAt, cageField, leafCharge, leafAngle, RESISTORS, COULOMB, BREAKDOWN}
-    from '../../amd/src/modules/electrostatics.js';
+    from '../../amd/src/modules/electrostatics-lazy.js';
 import {createRng} from '../../amd/src/engine/noise.js';
 import {paramValues, G0} from '../../amd/src/modules/common.js';
 

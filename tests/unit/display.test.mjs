@@ -21,8 +21,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {formatNumber, setDecimalSeparator} from '../../amd/src/ui/draw.js';
-import {SIMS as gravity, projectile} from '../../amd/src/modules/gravity.js';
+import {formatNumber, setDecimalSeparator} from '../../amd/src/ui/draw-lazy.js';
+import {SIMS as gravity, projectile} from '../../amd/src/modules/gravity-lazy.js';
 
 test('numbers with significant figures and the decimal separator of the language', () => {
     setDecimalSeparator('.');

@@ -21,10 +21,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SIMS as optics, refract, thinImage, spotDiameter, LASER} from '../../amd/src/modules/optics.js';
-import {photoeffect, hydrogenLine, WORK} from '../../amd/src/modules/quantum.js';
-import {sampleAt, decayTime, shielding, GRID} from '../../amd/src/modules/nuclear.js';
-import {orbit, solarModel, hubble} from '../../amd/src/modules/astro.js';
+import {SIMS as optics, refract, thinImage, spotDiameter, LASER} from '../../amd/src/modules/optics-lazy.js';
+import {photoeffect, hydrogenLine, WORK} from '../../amd/src/modules/quantum-lazy.js';
+import {sampleAt, decayTime, shielding, GRID} from '../../amd/src/modules/nuclear-lazy.js';
+import {orbit, solarModel, hubble} from '../../amd/src/modules/astro-lazy.js';
 import {createRng} from '../../amd/src/engine/noise.js';
 import {linearFit} from '../../amd/src/engine/fit.js';
 

@@ -22,10 +22,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SIMS as magnetism, MU0, sourceField, electromagnet, circleOf, PARTICLES, motorTorque, induction, INDUCTION,
-    generatorVoltage, transformer, transmission, tangentDeflection} from '../../amd/src/modules/magnetism.js';
+    generatorVoltage, transformer, transmission, tangentDeflection} from '../../amd/src/modules/magnetism-lazy.js';
 import {SIMS as oscillations, springPeriod, pendulumPeriod, drivenAmplitude, swingMeasurement}
-    from '../../amd/src/modules/oscillations.js';
-import {waveDisplacement, playSound, doppler, noiseLevel, SOUND_SPEED} from '../../amd/src/modules/waves.js';
+    from '../../amd/src/modules/oscillations-lazy.js';
+import {waveDisplacement, playSound, doppler, noiseLevel, SOUND_SPEED} from '../../amd/src/modules/waves-lazy.js';
 import {createRng} from '../../amd/src/engine/noise.js';
 import {paramValues, G0} from '../../amd/src/modules/common.js';
 
