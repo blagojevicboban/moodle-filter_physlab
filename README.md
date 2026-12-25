@@ -1,5 +1,7 @@
 # PhysLab filter for Moodle (filter_physlab)
 
+**Website:** [PhysLab on CodeLab Edu](https://codelabedu.com/physics-lab-simulations-moodle) · [playground](https://codelabedu.com/play-physlab) · [free question packs](https://codelabedu.com/packs)
+
 PhysLab turns an embedded exercise into a physics simulation or a virtual laboratory exercise in the browser. It follows
 the Physics curriculum for the first and second grade of Serbian secondary schools (Prosvetni glasnik 12/2024):
 mechanics, heat, electricity, electromagnetism, oscillations and waves, optics, the microworld and astronomy, with the
