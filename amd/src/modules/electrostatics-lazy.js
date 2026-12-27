@@ -24,9 +24,9 @@
  */
 
 import {COLORS, arrow, disc, label, line, formatNumber} from '../ui/draw-lazy';
-import {reading} from '../engine/noise';
-import {originFit} from '../engine/fit';
-import {range, check} from './common';
+import {reading} from '../engine/noise-lazy';
+import {originFit} from '../engine/fit-lazy';
+import {range, check} from './common-lazy';
 
 /** Coulomb's constant in N·m²/C². */
 export const COULOMB = 8.988e9;

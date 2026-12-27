@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MODULES, TOPICS, validate, parseConfig, topicOf} from '../../amd/src/schema.js';
+import {MODULES, TOPICS, validate, parseConfig, topicOf} from '../../amd/src/schema-lazy.js';
 
 const base = {schema: 'physlab-v1', module: 'oscillations'};
 

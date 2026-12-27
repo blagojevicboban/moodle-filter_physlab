@@ -22,7 +22,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseQuantity, parseUnit, parseNumber, convert, sameDims, significantFigures, roundSignificant}
-    from '../../amd/src/engine/units.js';
+    from '../../amd/src/engine/units-lazy.js';
 
 const close = (a, b) => Math.abs(a - b) <= 1e-12 * Math.max(1, Math.abs(b));
 

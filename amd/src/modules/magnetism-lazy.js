@@ -26,9 +26,9 @@
  */
 
 import {COLORS, arrow, disc, label, line, formatNumber} from '../ui/draw-lazy';
-import {originFit} from '../engine/fit';
-import {reading} from '../engine/noise';
-import {range, check, select, deg} from './common';
+import {originFit} from '../engine/fit-lazy';
+import {reading} from '../engine/noise-lazy';
+import {range, check, select, deg} from './common-lazy';
 
 /** The magnetic constant μ₀ in T·m/A. */
 export const MU0 = 4 * Math.PI * 1e-7;

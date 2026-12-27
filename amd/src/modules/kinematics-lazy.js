@@ -23,7 +23,7 @@
  */
 
 import {COLORS, arrow, block, ground, label, line, disc, formatNumber} from '../ui/draw-lazy';
-import {range, check, deg} from './common';
+import {range, check, deg} from './common-lazy';
 
 /** Length of a run of the cart in seconds. */
 export const CART_TIME = 10;

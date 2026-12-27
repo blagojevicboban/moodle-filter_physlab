@@ -24,7 +24,7 @@
  */
 
 import {COLORS, disc, label, line, formatNumber} from '../ui/draw-lazy';
-import {range, check, select} from './common';
+import {range, check, select} from './common-lazy';
 
 /** Speed of sound in air at 20 °C, m/s. */
 export const SOUND_SPEED = 343;

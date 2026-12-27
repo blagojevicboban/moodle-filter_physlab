@@ -23,8 +23,8 @@
  */
 
 import {COLORS, arrow, disc, ground, label, line, formatNumber} from '../ui/draw-lazy';
-import {reading} from '../engine/noise';
-import {G0, GRAVITY, GRAVITATIONAL, EARTH, range, check, select, deg, columnStats} from './common';
+import {reading} from '../engine/noise-lazy';
+import {G0, GRAVITY, GRAVITATIONAL, EARTH, range, check, select, deg, columnStats} from './common-lazy';
 
 /** The two bodies of Newton's tube: mass in kg and the drag constant k of F = k v² in kg/m. */
 export const TUBE_BODIES = [{m: 0.005, k: 2e-6}, {m: 0.0005, k: 5e-4}];

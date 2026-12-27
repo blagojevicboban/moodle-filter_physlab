@@ -25,9 +25,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createRng, hashSeed, reading} from '../../amd/src/engine/noise.js';
-import {parseQuantity, convert} from '../../amd/src/engine/units.js';
-import {linearFit, originFit, mean, stdev} from '../../amd/src/engine/fit.js';
+import {createRng, hashSeed, reading} from '../../amd/src/engine/noise-lazy.js';
+import {parseQuantity, convert} from '../../amd/src/engine/units-lazy.js';
+import {linearFit, originFit, mean, stdev} from '../../amd/src/engine/fit-lazy.js';
 import {SIMS as electro} from '../../amd/src/modules/electrostatics-lazy.js';
 import {SIMS as energy} from '../../amd/src/modules/energy-lazy.js';
 import {SIMS as thermal, freezerStep} from '../../amd/src/modules/thermal-lazy.js';

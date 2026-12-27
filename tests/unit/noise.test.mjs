@@ -21,8 +21,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRng, hashSeed, reading, roundHalfUp} from '../../amd/src/engine/noise.js';
-import {mean, stdev} from '../../amd/src/engine/fit.js';
+import {createRng, hashSeed, reading, roundHalfUp} from '../../amd/src/engine/noise-lazy.js';
+import {mean, stdev} from '../../amd/src/engine/fit-lazy.js';
 
 test('FNV-1a hashes match the published values', () => {
     assert.equal(hashSeed(''), 0x811c9dc5);

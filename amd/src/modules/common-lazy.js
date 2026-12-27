@@ -26,12 +26,12 @@
  * - draw(ctx, view, s, p, values): the scene.
  * Labels come from the language strings: param_<id>, q_<id> for quantities, opt_<param>_<value>, action_<id>.
  *
- * @module     filter_physlab/modules/common
+ * @module     filter_physlab/modules/common-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {mean, stdev} from '../engine/fit';
+import {mean, stdev} from '../engine/fit-lazy';
 
 /** Standard gravity in m/s². */
 export const G0 = 9.81;

@@ -25,15 +25,18 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {createRng} from './engine/noise';
-import {linearFit, originFit} from './engine/fit';
-import {paramValues} from './modules/common';
-import {makeView, formatNumber} from './ui/draw-lazy';
+import {createRng} from './engine/noise-lazy';
+import {linearFit, originFit} from './engine/fit-lazy';
+import {paramValues} from './modules/common-lazy';
+import {makeView, formatNumber, applyTheme} from './ui/draw-lazy';
 import {drawGraph} from './ui/graph-lazy';
+import {buildPoeBox, renderPoeResult} from './ui/poe-lazy';
+import {renderMeasurementTable} from './ui/table-lazy';
 
 /** Strings of the workspace itself. */
 export const UI_KEYS = ['run', 'pause', 'step', 'reset', 'speed', 'table', 'copy', 'copied', 'clear', 'hints',
-    'lockprediction', 'runtoobserve', 'yourprediction', 'rightanswer', 'explanation', 'rownumber', 'fitline'];
+    'lockprediction', 'runtoobserve', 'yourprediction', 'rightanswer', 'explanation', 'rownumber', 'fitline',
+    'deleterow', 'exitfullscreen', 'exportcsv', 'fullscreen', 'themedark', 'themelight'];
 
 /** Speeds of the animation. */
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2];
@@ -283,19 +286,68 @@ const hintsBox = (run, str) => {
 };
 
 /**
- * The title of the exercise and the task of its preset.
+ * The title of the exercise, theme/fullscreen tools and the task of its preset.
  *
  * @param {HTMLElement} frame
  * @param {Object} run the expanded scenario
  * @param {Function} str strings
+ * @param {{onTheme: Function, onResize: Function}} hooks
+ * @returns {{titleText: string, isDark: Function, exitFullscreen: Function}}
  */
-const heading = (frame, run, str) => {
+const heading = (frame, run, str, hooks) => {
     const preset = run.preset;
     const fallback = preset ? str(`preset_${preset.id}_title`) : str(`module_${run.module}`);
-    frame.appendChild(el('div', 'filter-physlab-title', run.title || fallback));
+    const titleText = run.title || fallback;
+    const header = el('div', 'filter-physlab-header');
+    header.appendChild(el('div', 'filter-physlab-title', titleText));
+    const tools = el('div', 'filter-physlab-tools');
+    let dark = document.documentElement.dataset.bsTheme === 'dark';
+    const syncTheme = () => {
+        frame.classList.toggle('filter-physlab-dark', dark);
+        themeBtn.textContent = str(dark ? 'themelight' : 'themedark');
+    };
+    const themeBtn = el('button', 'btn btn-outline-secondary btn-sm');
+    themeBtn.type = 'button';
+    themeBtn.addEventListener('click', () => {
+        dark = !dark;
+        syncTheme();
+        hooks.onTheme();
+    });
+    syncTheme();
+    let full = false;
+    const fsBtn = el('button', 'btn btn-outline-secondary btn-sm', str('fullscreen'));
+    fsBtn.type = 'button';
+    const setFull = (on) => {
+        full = on;
+        frame.classList.toggle('filter-physlab-fullscreen', full);
+        fsBtn.textContent = str(full ? 'exitfullscreen' : 'fullscreen');
+        hooks.onResize();
+    };
+    fsBtn.addEventListener('click', () => {
+        if (!full && frame.requestFullscreen) {
+            frame.requestFullscreen().then(() => {
+                setFull(true);
+                return null;
+            }).catch(() => setFull(true));
+        } else if (full && document.fullscreenElement === frame && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => null);
+            setFull(false);
+        } else {
+            setFull(!full);
+        }
+    });
+    document.addEventListener('fullscreenchange', () => {
+        if (full && document.fullscreenElement !== frame) {
+            setFull(false);
+        }
+    });
+    tools.append(themeBtn, fsBtn);
+    header.appendChild(tools);
+    frame.appendChild(header);
     if (preset) {
         frame.appendChild(el('p', 'filter-physlab-task', str(`preset_${preset.id}_task`)));
     }
+    return {titleText, isDark: () => dark, exitFullscreen: () => full && setFull(false)};
 };
 
 /**
@@ -355,6 +407,75 @@ export const savedPrediction = (element, poe) => {
 };
 
 /**
+ * Bind keyboard shortcuts for the simulation workspace.
+ *
+ * @param {HTMLElement} frame
+ * @param {{exitFullscreen: Function}} head
+ * @param {{run: HTMLButtonElement|null, step: HTMLButtonElement|null, canReset: boolean, reset: Function}} controls
+ */
+const bindShortcuts = (frame, head, controls) => {
+    frame.addEventListener('keydown', (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            return;
+        }
+        if (e.key === 'Escape') {
+            head.exitFullscreen();
+        } else if (e.key === ' ' && controls.run && !controls.run.disabled) {
+            e.preventDefault();
+            controls.run.click();
+        } else if (e.key === '.' && controls.step && !controls.step.disabled) {
+            e.preventDefault();
+            controls.step.click();
+        } else if ((e.key === 'r' || e.key === 'R') && controls.canReset) {
+            controls.reset();
+        }
+    });
+};
+
+/**
+ * Build the readout definition list for a simulation.
+ *
+ * @param {Object[]} list
+ * @param {Function} str
+ * @returns {{node: HTMLElement, values: Object}}
+ */
+const buildReadouts = (list, str) => {
+    const node = el('dl', 'filter-physlab-readouts');
+    const values = {};
+    list.forEach((r) => {
+        node.appendChild(el('dt', '', str(`q_${r.id}`)));
+        values[r.id] = el('dd');
+        node.appendChild(values[r.id]);
+    });
+    return {node, values};
+};
+
+/**
+ * Build the graph canvas boxes for a simulation.
+ *
+ * @param {Object[]} graphs
+ * @param {Function} str
+ * @returns {{container: HTMLElement|null, canvases: {box: HTMLElement, canvas: HTMLCanvasElement}[]}}
+ */
+const buildGraphs = (graphs, str) => {
+    const canvases = (graphs || []).map((g) => {
+        const box = el('div', 'filter-physlab-graph');
+        const c = document.createElement('canvas');
+        c.setAttribute('role', 'img');
+        c.setAttribute('aria-label', `${g.y.map((y) => str(`q_${y}`)).join(', ')} (${str(`q_${g.x}`)})`);
+        box.appendChild(c);
+        return {box, canvas: c};
+    });
+    if (!canvases.length) {
+        return {container: null, canvases};
+    }
+    const container = el('div', 'filter-physlab-graphs');
+    canvases.forEach((g) => container.appendChild(g.box));
+    return {container, canvases};
+};
+
+/**
  * Build the workspace of an exercise in an element.
  *
  * @param {HTMLElement} element the embed
@@ -376,38 +497,20 @@ export const mount = (element, run, config, str) => {
     let lastFrame = 0;
     let nextSample = 0;
     const dynamic = typeof sim.step === 'function';
+    const readonly = element.dataset.readonly === '1';
     const poe = run.mode === 'poe' && preset && preset.poe ? preset.poe : null;
     let prediction = null;
 
     const frame = el('div', 'filter-physlab-workspace');
-    heading(frame, run, str);
+    frame.tabIndex = -1;
+    const head = heading(frame, run, str, {
+        onTheme: () => render(),
+        onResize: () => render(),
+    });
 
     // Predict, observe, explain: the prediction is locked before the experiment can run.
-    let poeBox = null;
-    if (poe) {
-        poeBox = el('div', 'filter-physlab-poe');
-        poeBox.appendChild(el('div', 'filter-physlab-poe-question', str(`preset_${preset.id}_poe`)));
-        const name = `physlab-poe-${Math.random().toString(36).slice(2)}`;
-        for (let i = 1; i <= poe.options; i++) {
-            const option = el('label', 'filter-physlab-poe-option');
-            const input = document.createElement('input');
-            input.type = 'radio';
-            input.name = name;
-            input.value = String(i);
-            option.appendChild(input);
-            option.appendChild(document.createTextNode(` ${str(`preset_${preset.id}_poe${i}`)}`));
-            poeBox.appendChild(option);
-        }
-        const lock = el('button', 'btn btn-secondary btn-sm', str('lockprediction'));
-        lock.type = 'button';
-        lock.addEventListener('click', () => {
-            const chosen = poeBox.querySelector('input:checked');
-            if (!chosen) {
-                return;
-            }
-            lockPrediction(Number(chosen.value));
-        });
-        poeBox.appendChild(lock);
+    const poeBox = poe ? buildPoeBox(poe, preset, readonly, str, lockPrediction) : null;
+    if (poeBox) {
         frame.appendChild(poeBox);
     }
 
@@ -431,6 +534,8 @@ export const mount = (element, run, config, str) => {
     const body = el('div', 'filter-physlab-body');
     const stageBox = el('div', 'filter-physlab-stage');
     const canvas = document.createElement('canvas');
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', head.titleText);
     stageBox.appendChild(canvas);
     body.appendChild(stageBox);
     const side = el('div', 'filter-physlab-side');
@@ -439,11 +544,16 @@ export const mount = (element, run, config, str) => {
 
     // Controls of the parameters.
     const controls = el('div', 'filter-physlab-controls');
+    const changeListeners = [];
+    const emitChange = () => changeListeners.forEach((fn) => fn());
+    const controlMap = {};
     sim.params.forEach((def) => {
         const control = paramControl(def, p[def.id], str);
+        controlMap[def.id] = {def, input: control.input, row: control.row};
         control.input.addEventListener(def.type === 'text' || def.type === 'range' ? 'input' : 'change', () => {
             p = paramValues(sim.params, {...p, [def.id]: control.read()});
             reset();
+            emitChange();
         });
         controls.appendChild(control.row);
     });
@@ -498,6 +608,9 @@ export const mount = (element, run, config, str) => {
         buttons.appendChild(speedBox);
     }
     (sim.actions || []).forEach((action) => {
+        if (readonly) {
+            return;
+        }
         button(`action_${action.id}`, () => {
             const result = action.run(state, p, rng, performance.now() / 1000);
             state = result.state;
@@ -517,26 +630,13 @@ export const mount = (element, run, config, str) => {
     side.appendChild(status);
 
     // Readouts.
-    const readouts = el('dl', 'filter-physlab-readouts');
-    const readoutValues = {};
-    sim.readouts.forEach((r) => {
-        readouts.appendChild(el('dt', '', str(`q_${r.id}`)));
-        readoutValues[r.id] = el('dd');
-        readouts.appendChild(readoutValues[r.id]);
-    });
+    const {node: readouts, values: readoutValues} = buildReadouts(sim.readouts, str);
     side.appendChild(readouts);
 
     // Graphs.
-    const graphCanvases = (sim.graphs || []).map(() => {
-        const box = el('div', 'filter-physlab-graph');
-        const c = document.createElement('canvas');
-        box.appendChild(c);
-        return {box, canvas: c};
-    });
-    if (graphCanvases.length) {
-        const graphs = el('div', 'filter-physlab-graphs');
-        graphCanvases.forEach((g) => graphs.appendChild(g.box));
-        frame.appendChild(graphs);
+    const {container: graphsContainer, canvases: graphCanvases} = buildGraphs(sim.graphs, str);
+    if (graphsContainer) {
+        frame.appendChild(graphsContainer);
     }
 
     // The table of measurements.
@@ -550,6 +650,8 @@ export const mount = (element, run, config, str) => {
     if (hints) {
         frame.appendChild(hints);
     }
+
+    bindShortcuts(frame, head, {run: runButton, step: stepButton, canReset: dynamic && !sim.realtime, reset});
 
     element.replaceChildren(frame);
 
@@ -596,15 +698,7 @@ export const mount = (element, run, config, str) => {
         if (!poe || prediction === null || poeBox.querySelector('.filter-physlab-poe-result')) {
             return;
         }
-        const result = el('div', 'filter-physlab-poe-result');
-        result.appendChild(el('p', '', str('yourprediction', str(`preset_${preset.id}_poe${prediction}`))));
-        result.appendChild(el('p', prediction === poe.answer ? 'text-success' : 'text-danger',
-            str('rightanswer', str(`preset_${preset.id}_poe${poe.answer}`))));
-        // A question that asks for the explanation itself embeds the exercise with data-explain="0".
-        if (element.dataset.explain !== '0') {
-            result.appendChild(el('p', '', `${str('explanation')}: ${str(`preset_${preset.id}_explain`)}`));
-        }
-        poeBox.appendChild(result);
+        renderPoeResult(poeBox, poe, preset, prediction, element.dataset.explain !== '0', str);
         notify(element, 'observed', {preset: preset.id, prediction});
     }
 
@@ -671,6 +765,8 @@ export const mount = (element, run, config, str) => {
      * Draw the scene, the readouts, the status and the graphs.
      */
     function render() {
+        const dark = head.isDark();
+        applyTheme(dark);
         const values = currentValues();
         // Values that answer the poe question stay hidden until the experiment has been observed.
         if (poe && !poeBox.querySelector('.filter-physlab-poe-result')) {
@@ -678,7 +774,8 @@ export const mount = (element, run, config, str) => {
                 values[id] = NaN;
             });
         }
-        const scene = fitCanvas(canvas, 300);
+        const sceneHeight = stageBox.clientWidth > 0 && stageBox.clientWidth < 460 ? 220 : 300;
+        const scene = fitCanvas(canvas, sceneHeight);
         scene.ctx.clearRect(0, 0, scene.width, scene.height);
         const view = makeView(scene.width, scene.height, sim.world(p));
         sim.draw(scene.ctx, view, state, p, values);
@@ -694,6 +791,7 @@ export const mount = (element, run, config, str) => {
                 xLabel: axis(g.x),
                 xMax: g.x === 't' ? sim.xMax : undefined,
                 yZero: g.zero !== false,
+                dark,
                 series: graphSeries(g, samples, rows, axis, str),
             });
         });
@@ -703,46 +801,28 @@ export const mount = (element, run, config, str) => {
      * Draw the table of measurements with its summary.
      */
     function renderTable() {
-        const columns = tableColumns(sim, p);
-        const table = el('table', 'table table-sm filter-physlab-table');
-        const head = el('tr');
-        head.appendChild(el('th', '', str('rownumber')));
-        columns.forEach((c) => head.appendChild(el('th', '', `${str(`q_${c.id}`)}${c.unit ? ` (${c.unit})` : ''}`)));
-        table.appendChild(el('thead')).appendChild(head);
-        const tbody = el('tbody');
-        rows.forEach((row, i) => {
-            const tr = el('tr');
-            tr.appendChild(el('td', '', String(i + 1)));
-            columns.forEach((c) => tr.appendChild(el('td', '', shownNumber(row[c.id], 4, c.whole))));
-            tbody.appendChild(tr);
+        renderMeasurementTable(tableBox, {
+            columns: tableColumns(sim, p),
+            rows,
+            summary: sim.table.summary || null,
+            p,
+            readonly,
+            filename: presetId || run.module,
+            shownNumber,
+            str,
+            onDeleteRow: (idx) => {
+                rows.splice(idx, 1);
+                notify(element, 'table', {preset: presetId, rows: rows.map((r) => ({...r}))});
+                renderTable();
+                render();
+            },
+            onClear: () => {
+                rows = [];
+                notify(element, 'table', {preset: presetId, rows: []});
+                renderTable();
+                render();
+            },
         });
-        table.appendChild(tbody);
-        const summary = el('p', 'filter-physlab-summary');
-        if (rows.length > 1 && sim.table.summary) {
-            summary.textContent = sim.table.summary(rows, p)
-                .map((s) => `${str(`q_${s.id}`)} = ${formatNumber(s.value, 3)} ${s.unit}`.trim()).join('; ');
-        }
-        const copy = el('button', 'btn btn-link btn-sm', str('copy'));
-        copy.type = 'button';
-        copy.addEventListener('click', () => {
-            const lines = [columns.map((c) => `${str(`q_${c.id}`)} (${c.unit})`).join('\t')]
-                .concat(rows.map((row) => columns.map((c) => String(row[c.id])).join('\t')));
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(lines.join('\n')).then(() => {
-                    copy.textContent = str('copied');
-                    return null;
-                }).catch(() => null);
-            }
-        });
-        const clear = el('button', 'btn btn-link btn-sm', str('clear'));
-        clear.type = 'button';
-        clear.addEventListener('click', () => {
-            rows = [];
-            notify(element, 'table', {preset: presetId, rows: []});
-            renderTable();
-            render();
-        });
-        tableBox.replaceChildren(el('h4', 'h6', str('table')), table, summary, copy, clear);
     }
 
     if (tableBox) {
@@ -757,4 +837,43 @@ export const mount = (element, run, config, str) => {
     if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(() => render()).observe(stageBox);
     }
+
+    const getState = () => JSON.stringify({params: p, rows, prediction});
+    const setState = (json) => {
+        try {
+            const data = JSON.parse(json);
+            if (data && data.params) {
+                p = paramValues(sim.params, data.params);
+                Object.values(controlMap).forEach(({def, input, row}) => {
+                    if (def.type === 'check') {
+                        input.checked = Boolean(p[def.id]);
+                    } else {
+                        input.value = String(p[def.id]);
+                        const v = row.querySelector('.filter-physlab-control-value');
+                        if (v) {
+                            v.textContent = `${shownNumber(p[def.id], 3, def.whole)} ${def.unit || ''}`.trim();
+                        }
+                    }
+                });
+            }
+            if (data && Array.isArray(data.rows)) {
+                rows = data.rows.slice(0, 200);
+                if (tableBox) {
+                    renderTable();
+                }
+            }
+            if (data && Number.isInteger(data.prediction) && poe && prediction === null) {
+                lockPrediction(data.prediction);
+            }
+            reset();
+        } catch {
+            // Ignore malformed state payloads.
+        }
+    };
+    const onChange = (fn) => {
+        changeListeners.push(fn);
+        element.addEventListener('physlab:table', fn);
+        element.addEventListener('physlab:prediction', fn);
+    };
+    return {root: frame, getState, setState, onChange};
 };

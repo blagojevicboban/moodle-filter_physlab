@@ -21,8 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/** Colours of the scenes, readable on a light background. */
-export const COLORS = {
+/** Colours of the scenes on a light background. */
+const LIGHT_COLORS = {
     ink: '#1f2933',
     muted: '#7b8794',
     grid: '#e4e7eb',
@@ -41,6 +41,40 @@ export const COLORS = {
     total: '#1f2933',
     water: '#bbdefb',
     sky: '#f5f9ff',
+};
+
+/** Colours of the scenes on a dark background. */
+const DARK_COLORS = {
+    ink: '#e6edf3',
+    muted: '#9aa5b1',
+    grid: '#2d3748',
+    ground: '#a1887f',
+    body: '#63b3ed',
+    body2: '#f6ad55',
+    velocity: '#68d391',
+    acceleration: '#fc8181',
+    force: '#b794f4',
+    weight: '#fc8181',
+    normal: '#63b3ed',
+    friction: '#f6ad55',
+    applied: '#68d391',
+    kinetic: '#68d391',
+    potential: '#63b3ed',
+    total: '#e6edf3',
+    water: '#1e3a5f',
+    sky: '#161b22',
+};
+
+/** Active colours of the scenes (updated by applyTheme). */
+export const COLORS = {...LIGHT_COLORS};
+
+/**
+ * Switch the active canvas palette between light and dark themes.
+ *
+ * @param {boolean} isDark
+ */
+export const applyTheme = (isDark) => {
+    Object.assign(COLORS, isDark ? DARK_COLORS : LIGHT_COLORS);
 };
 
 /**

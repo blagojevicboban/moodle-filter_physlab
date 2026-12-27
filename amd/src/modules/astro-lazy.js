@@ -23,7 +23,7 @@
  */
 
 import {COLORS, disc, label, line, formatNumber} from '../ui/draw-lazy';
-import {range, select} from './common';
+import {range, select} from './common-lazy';
 
 /** One year lasts this many seconds of the animation. */
 export const YEAR_SECONDS = 4;

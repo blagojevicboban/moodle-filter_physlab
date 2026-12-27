@@ -23,7 +23,7 @@
  */
 
 import {COLORS, disc, label, line, formatNumber} from '../ui/draw-lazy';
-import {range, select} from './common';
+import {range, select} from './common-lazy';
 
 /** Number of nuclei in the sample, in a grid of GRID.cols by GRID.rows. */
 export const GRID = {cols: 20, rows: 10, count: 200};

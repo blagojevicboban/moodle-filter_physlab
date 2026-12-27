@@ -18,7 +18,7 @@
  *
  * qtype_physlab has a PHP copy (classes/local/fit.php), tested against the same vectors (tests/fixtures/fit-vectors.json).
  *
- * @module     filter_physlab/engine/fit
+ * @module     filter_physlab/engine/fit-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

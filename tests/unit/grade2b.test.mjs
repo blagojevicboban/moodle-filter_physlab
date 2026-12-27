@@ -25,8 +25,8 @@ import {SIMS as optics, refract, thinImage, spotDiameter, LASER} from '../../amd
 import {photoeffect, hydrogenLine, WORK} from '../../amd/src/modules/quantum-lazy.js';
 import {sampleAt, decayTime, shielding, GRID} from '../../amd/src/modules/nuclear-lazy.js';
 import {orbit, solarModel, hubble} from '../../amd/src/modules/astro-lazy.js';
-import {createRng} from '../../amd/src/engine/noise.js';
-import {linearFit} from '../../amd/src/engine/fit.js';
+import {createRng} from '../../amd/src/engine/noise-lazy.js';
+import {linearFit} from '../../amd/src/engine/fit-lazy.js';
 
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps * Math.max(1, Math.abs(b));
 

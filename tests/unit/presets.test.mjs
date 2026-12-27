@@ -24,11 +24,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {PRESETS, MODULE_SIMS, expand, presetById} from '../../amd/src/presets.js';
+import {PRESETS, MODULE_SIMS, expand, expandAsync, loadAllModules, presetById} from '../../amd/src/presets-lazy.js';
 import {stringKeys} from '../../amd/src/workspace-lazy.js';
-import {validate, MODULES} from '../../amd/src/schema.js';
-import {paramValues} from '../../amd/src/modules/common.js';
-import {createRng} from '../../amd/src/engine/noise.js';
+import {validate, MODULES} from '../../amd/src/schema-lazy.js';
+import {paramValues} from '../../amd/src/modules/common-lazy.js';
+import {createRng} from '../../amd/src/engine/noise-lazy.js';
 import {makeView} from '../../amd/src/ui/draw-lazy.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -51,7 +51,8 @@ const fakeCtx = () => new Proxy({}, {get: (target, key) => (key in target ? targ
         return true;
     }});
 
-test('presets are unique, valid and cover every simulation', () => {
+test('presets are unique, valid and cover every simulation', async() => {
+    await loadAllModules();
     assert.ok(PRESETS.length >= 20);
     assert.equal(new Set(PRESETS.map((p) => p.id)).size, PRESETS.length);
     const used = new Set(PRESETS.map((p) => `${p.module}/${p.sim}`));
@@ -102,15 +103,15 @@ test('every preset initialises, runs and draws without errors', () => {
     });
 });
 
-test('expand: preset settings under the scenario, unknown and foreign presets refused', () => {
-    const run = expand({schema: 'physlab-v1', module: 'kinematics', preset: 'braking', params: {v0: 10}});
+test('expand: preset settings under the scenario, unknown and foreign presets refused', async() => {
+    const run = await expandAsync({schema: 'physlab-v1', module: 'kinematics', preset: 'braking', params: {v0: 10}});
     assert.deepEqual(run.params, {v0: 10, a: -4, stop: true});
     assert.equal(run.mode, 'sandbox');
-    assert.equal(expand({schema: 'physlab-v1', module: 'energy', preset: 'braking'}), null);
-    assert.equal(expand({schema: 'physlab-v1', module: 'kinematics', preset: 'nothing'}), null);
-    assert.equal(expand({schema: 'physlab-v1', module: 'kinematics', sim: 'nothing'}), null);
-    assert.equal(expand({schema: 'physlab-v1', module: 'nothing'}), null);
-    assert.equal(expand({schema: 'physlab-v1', module: 'dynamics'}).simId, 'slope');
+    assert.equal(await expandAsync({schema: 'physlab-v1', module: 'energy', preset: 'braking'}), null);
+    assert.equal(await expandAsync({schema: 'physlab-v1', module: 'kinematics', preset: 'nothing'}), null);
+    assert.equal(await expandAsync({schema: 'physlab-v1', module: 'kinematics', sim: 'nothing'}), null);
+    assert.equal(await expandAsync({schema: 'physlab-v1', module: 'nothing'}), null);
+    assert.equal((await expandAsync({schema: 'physlab-v1', module: 'dynamics'})).simId, 'slope');
     assert.equal(presetById('lab-reaction-time').mode, 'lab');
 });
 

@@ -25,8 +25,8 @@
 
 import {COLORS, arrow, block, disc, ground, label, line, formatNumber} from '../ui/draw-lazy';
 import {rk4Step} from '../engine/integrator-lazy';
-import {reading} from '../engine/noise';
-import {G0, range, deg, columnStats} from './common';
+import {reading} from '../engine/noise-lazy';
+import {G0, range, deg, columnStats} from './common-lazy';
 
 /**
  * The derivative of a pendulum, y = [angle, angular velocity].

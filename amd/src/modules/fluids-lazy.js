@@ -22,7 +22,7 @@
  */
 
 import {COLORS, arrow, label, line, formatNumber} from '../ui/draw-lazy';
-import {G0, range, select, deg} from './common';
+import {G0, range, select, deg} from './common-lazy';
 
 /** Pressure at sea level in Pa and the scale height of the atmosphere in m. */
 export const ATMOSPHERE = {p0: 101325, height: 8400};

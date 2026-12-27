@@ -26,8 +26,8 @@ import {SIMS as thermal, scalesOf, expanded, RING_BALL, waterDensity, mixtureAt,
 import {SIMS as fluids, airPressure, immersed, capillaryRise, ATMOSPHERE, LIQUIDS} from '../../amd/src/modules/fluids-lazy.js';
 import {SIMS as electro, coulombForce, fieldAt, cageField, leafCharge, leafAngle, RESISTORS, COULOMB, BREAKDOWN}
     from '../../amd/src/modules/electrostatics-lazy.js';
-import {createRng} from '../../amd/src/engine/noise.js';
-import {paramValues, G0} from '../../amd/src/modules/common.js';
+import {createRng} from '../../amd/src/engine/noise-lazy.js';
+import {paramValues, G0} from '../../amd/src/modules/common-lazy.js';
 
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps * Math.max(1, Math.abs(b));
 

@@ -5,16 +5,19 @@
 <a href="https://github.com/blagojevicboban/moodle-filter_physlab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
 </div>
 <p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com">https://demo.codelabedu.com</a></p>
-<p><strong>What's new in 0.8.0</strong></p>
+<p><strong>What's new in 0.9.0</strong></p>
 <ul>
-<li><strong>85 ready exercises in 15 modules:</strong> a project exercise in the heat module.</li>
-<li><strong>Project: LED or an ordinary bulb:</strong> four lamps with the same light, compared by power, efficacy, electricity and the total cost over the years; change the hours per day and the price of electricity.</li>
+<li><strong>Per-module lazy loading:</strong> pages without PhysLab load only a tiny entry point, and a page with an exercise downloads only the physics module it needs instead of all 15 modules.</li>
+<li><strong>Dark theme and fullscreen:</strong> native dark palette for both the interface and the canvas scenes/graphs, plus a fullscreen toggle for classroom projection.</li>
+<li><strong>Better measurement tables:</strong> delete individual measurement rows, export tables directly to CSV, and read-only mode for assignment grading review.</li>
+<li><strong>Mobile and accessibility:</strong> responsive layout for narrow screens, keyboard shortcuts (Space, dot, R, Esc) and ARIA labels on canvases.</li>
 </ul>
 <p><strong>Core capabilities</strong></p>
 <ul>
-<li><strong>Simulations:</strong> every exercise has a scene, controls for its parameters, run, pause, step and reset, readouts and live graphs (x-t, v-t, a-t, energies, T-Q).</li>
+<li><strong>88 ready exercises in 15 modules:</strong> every exercise has a scene, controls for its parameters, run, pause, step and reset, readouts and live graphs (x-t, v-t, a-t, energies, T-Q), plus 4 curriculum project exercises across grades 1 and 2.</li>
+<li><strong>Class view and Follow the teacher:</strong> teachers can inspect student work in real time and broadcast live parameter changes to the class.</li>
 <li><strong>Predict, observe, explain:</strong> the student chooses and locks a prediction before the experiment can run, then the right answer and the explanation are shown.</li>
-<li><strong>Virtual laboratory:</strong> measurements with seeded noise, so each student can get their own hidden values; the table can be copied into a spreadsheet.</li>
+<li><strong>Virtual laboratory:</strong> measurements with seeded noise, so each student can get their own hidden values; tables can be copied into a spreadsheet or exported as CSV.</li>
 <li><strong>Same numbers everywhere:</strong> fixed-step integrators and units such as 72 km/h or 4,2 kJ/(kg·K) typed as students write them, so a simulation gives the same result on every computer.</li>
 <li><strong>Languages:</strong> English, Serbian Latin and Serbian Cyrillic.</li>
 </ul>
@@ -22,13 +25,16 @@
 <ul>
 <li><strong>filter_physlab (this plugin):</strong> shows the embedded exercises and holds the simulations.</li>
 <li><strong>PhysLab for TinyMCE (tiny_physlab):</strong> an editor button to choose a grade, topic and exercise and insert it.</li>
-<li><strong>PhysLab question type (qtype_physlab):</strong> quiz questions checked on the server, with per-student values, laboratory exercises and predict-observe-explain questions.</li>
+<li><strong>PhysLab question type (qtype_physlab):</strong> quiz questions checked on the server, with per-student values, laboratory exercises, graph/force drawing and predict-observe-explain questions.</li>
+<li><strong>PhysLab assignment submission (assignsubmission_physlab):</strong> interactive physics lab reports submitted directly in a Moodle Assignment and reviewed in the grader.</li>
 </ul>
+<p><strong>Privacy</strong></p>
+<p>When Class view or Follow the teacher is used inside a course, student exercise copies and teacher broadcasts are stored in the Moodle database tables <code>filter_physlab_work</code> and <code>filter_physlab_live</code>. No data is sent to any external service. Implements the Moodle Privacy API for data export and deletion.</p>
 <p><strong>Requirements</strong></p>
 <ul>
 <li>Moodle 4.5 to 5.3.</li>
 <li>No external server or browser plugin required.</li>
-<li>Maturity: alpha.</li>
+<li>Maturity: beta.</li>
 </ul>
 <p>Source code and issue tracker: <a href="https://github.com/blagojevicboban/moodle-filter_physlab">https://github.com/blagojevicboban/moodle-filter_physlab</a></p>
 <p><strong>Learn more:</strong> <a href="https://codelabedu.com/physics-lab-simulations-moodle" target="_blank" rel="noreferrer noopener">PhysLab for Moodle</a>, <a href="https://codelabedu.com/play-physlab" target="_blank" rel="noreferrer noopener">PhysLab playground, no account needed</a>, <a href="https://codelabedu.com/packs" target="_blank" rel="noreferrer noopener">free question packs</a>.</p>

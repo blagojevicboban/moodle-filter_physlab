@@ -23,10 +23,10 @@
  */
 
 import {COLORS, arrow, disc, label, line, formatNumber} from '../ui/draw-lazy';
-import {parseQuantity, parseUnit, sameDims, BASE} from '../engine/units';
-import {reading} from '../engine/noise';
+import {parseQuantity, parseUnit, sameDims, BASE} from '../engine/units-lazy';
+import {reading} from '../engine/noise-lazy';
 import {add, fromPolar, length, angle} from '../engine/vector-lazy';
-import {G0, range, select, text, deg, columnStats} from './common';
+import {G0, range, select, text, deg, columnStats} from './common-lazy';
 
 /**
  * The SI unit of a dimension vector, as m·kg·s^-2.

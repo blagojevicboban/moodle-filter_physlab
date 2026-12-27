@@ -23,9 +23,9 @@
  */
 
 import {COLORS, disc, label, line, formatNumber} from '../ui/draw-lazy';
-import {linearFit} from '../engine/fit';
-import {reading} from '../engine/noise';
-import {range, select, deg} from './common';
+import {linearFit} from '../engine/fit-lazy';
+import {reading} from '../engine/noise-lazy';
+import {range, select, deg} from './common-lazy';
 
 /** Speed of light in vacuum, m/s. */
 export const LIGHT_SPEED = 2.998e8;

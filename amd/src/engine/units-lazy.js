@@ -20,7 +20,7 @@
  * qtype_physlab has a PHP copy of the parser (classes/local/units.php); both are tested against the same vectors
  * (tests/fixtures/units-vectors.json).
  *
- * @module     filter_physlab/engine/units
+ * @module     filter_physlab/engine/units-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

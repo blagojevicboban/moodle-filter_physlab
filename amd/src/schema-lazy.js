@@ -18,7 +18,7 @@
  *
  * Pure functions without Moodle imports, so the same file is used by the viewer, tiny_physlab and the Node tests.
  *
- * @module     filter_physlab/schema
+ * @module     filter_physlab/schema-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

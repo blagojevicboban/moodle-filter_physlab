@@ -24,9 +24,9 @@
  */
 
 import {COLORS, disc, label, line, arrow, formatNumber} from '../ui/draw-lazy';
-import {reading} from '../engine/noise';
-import {linearFit} from '../engine/fit';
-import {range, select, columnStats} from './common';
+import {reading} from '../engine/noise-lazy';
+import {linearFit} from '../engine/fit-lazy';
+import {range, select, columnStats} from './common-lazy';
 
 /** Specific heat of water in J/(kg·K). */
 export const C_WATER = 4186;

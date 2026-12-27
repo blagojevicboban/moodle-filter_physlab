@@ -20,7 +20,7 @@
  * (classes/local/noise.php); both are tested against the same vectors (tests/fixtures/noise-vectors.json), so the
  * server can rebuild the measurements a student saw.
  *
- * @module     filter_physlab/engine/noise
+ * @module     filter_physlab/engine/noise-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

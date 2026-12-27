@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mean, stdev, standardError, linearFit, originFit} from '../../amd/src/engine/fit.js';
+import {mean, stdev, standardError, linearFit, originFit} from '../../amd/src/engine/fit-lazy.js';
 
 const close = (a, b, eps = 1e-12) => Math.abs(a - b) <= eps * Math.max(1, Math.abs(b));
 

@@ -17,30 +17,61 @@
  * Ready exercises. Title, task, hints and the predict-observe-explain question of a preset come from the language
  * strings preset_<id>_title, _task, _hint<n>, _poe, _poe<n> and _explain.
  *
- * @module     filter_physlab/presets
+ * @module     filter_physlab/presets-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {SIMS as measure} from './modules/measure-lazy';
-import {SIMS as kinematics} from './modules/kinematics-lazy';
-import {SIMS as dynamics} from './modules/dynamics-lazy';
-import {SIMS as energy} from './modules/energy-lazy';
-import {SIMS as gravity} from './modules/gravity-lazy';
-import {SIMS as fluids} from './modules/fluids-lazy';
-import {SIMS as thermal} from './modules/thermal-lazy';
-import {SIMS as electrostatics} from './modules/electrostatics-lazy';
-import {SIMS as magnetism} from './modules/magnetism-lazy';
-import {SIMS as oscillations} from './modules/oscillations-lazy';
-import {SIMS as waves} from './modules/waves-lazy';
-import {SIMS as optics} from './modules/optics-lazy';
-import {SIMS as quantum} from './modules/quantum-lazy';
-import {SIMS as nuclear} from './modules/nuclear-lazy';
-import {SIMS as astro} from './modules/astro-lazy';
+/** Lazy loaders for each physics module, so a page downloads only the module it needs. */
+const MODULE_LOADERS = {
+    measure: () => import('./modules/measure-lazy'),
+    kinematics: () => import('./modules/kinematics-lazy'),
+    dynamics: () => import('./modules/dynamics-lazy'),
+    energy: () => import('./modules/energy-lazy'),
+    gravity: () => import('./modules/gravity-lazy'),
+    fluids: () => import('./modules/fluids-lazy'),
+    thermal: () => import('./modules/thermal-lazy'),
+    electrostatics: () => import('./modules/electrostatics-lazy'),
+    magnetism: () => import('./modules/magnetism-lazy'),
+    oscillations: () => import('./modules/oscillations-lazy'),
+    waves: () => import('./modules/waves-lazy'),
+    optics: () => import('./modules/optics-lazy'),
+    quantum: () => import('./modules/quantum-lazy'),
+    nuclear: () => import('./modules/nuclear-lazy'),
+    astro: () => import('./modules/astro-lazy'),
+};
 
-/** The simulations by module. */
-export const MODULE_SIMS = {measure, kinematics, dynamics, energy, gravity, fluids, thermal, electrostatics, magnetism,
-    oscillations, waves, optics, quantum, nuclear, astro};
+/** Cache of loaded module SIMS maps. */
+export const MODULE_SIMS = {};
+
+/**
+ * Load the simulations of a single module on demand.
+ *
+ * @param {string} module
+ * @returns {Promise<Object|null>}
+ */
+export const loadModule = async(module) => {
+    if (Object.prototype.hasOwnProperty.call(MODULE_SIMS, module)) {
+        return MODULE_SIMS[module];
+    }
+    const loader = MODULE_LOADERS[module];
+    if (!loader) {
+        return null;
+    }
+    const mod = await loader();
+    MODULE_SIMS[module] = mod.SIMS;
+    return mod.SIMS;
+};
+
+/**
+ * Load all physics modules (used by tests and authoring tools that inspect every simulation).
+ *
+ * @returns {Promise<Object>}
+ */
+export const loadAllModules = async() => {
+    await Promise.all(Object.keys(MODULE_LOADERS).map((m) => loadModule(m)));
+    return MODULE_SIMS;
+};
 
 /**
  * The ready exercises: module, simulation, mode, parameters, number of hints, and for poe the number of options and
@@ -92,6 +123,8 @@ export const PRESETS = [
     {id: 'first-law', module: 'thermal', sim: 'gasprocess', mode: 'sandbox', hints: 2},
     {id: 'heat-engine', module: 'thermal', sim: 'engine', mode: 'sandbox', hints: 2},
     {id: 'project-led-lamp', module: 'thermal', sim: 'lamps', mode: 'sandbox', hints: 2},
+    {id: 'project-house-insulation', module: 'thermal', sim: 'conduction', mode: 'sandbox',
+        params: {material: 'brick', wall: 0.25, ins: 0}, hints: 2},
     {id: 'lab-salt-freezing', module: 'thermal', sim: 'freezing', mode: 'lab', hints: 2},
     {id: 'lab-mixing-water', module: 'thermal', sim: 'calorimeter', mode: 'lab', hints: 2},
     {id: 'coulomb-law', module: 'electrostatics', sim: 'coulomb', mode: 'sandbox', hints: 2},
@@ -115,6 +148,8 @@ export const PRESETS = [
     {id: 'dc-generator', module: 'magnetism', sim: 'generator', mode: 'sandbox', params: {commutator: true}, hints: 2},
     {id: 'transformer', module: 'magnetism', sim: 'transformer', mode: 'sandbox', hints: 2},
     {id: 'power-transmission', module: 'magnetism', sim: 'transmission', mode: 'sandbox', hints: 2},
+    {id: 'project-war-of-currents', module: 'magnetism', sim: 'transmission', mode: 'sandbox',
+        params: {Pw: 100, Ul: 2, Rline: 5}, hints: 2},
     {id: 'lab-tangent-galvanometer', module: 'magnetism', sim: 'tangent', mode: 'lab', hints: 2},
     {id: 'spring-oscillator', module: 'oscillations', sim: 'spring', mode: 'sandbox', hints: 2},
     {id: 'spring-period', module: 'oscillations', sim: 'spring', mode: 'poe', params: {m: 2, k: 20},
@@ -143,6 +178,8 @@ export const PRESETS = [
     {id: 'radiation-shielding', module: 'nuclear', sim: 'shield', mode: 'sandbox', hints: 2},
     {id: 'alpha-paper', module: 'nuclear', sim: 'shield', mode: 'sandbox',
         params: {radiation: 'alpha', material: 'paper', thickness: 0.5}, hints: 2},
+    {id: 'project-nuclear-safety', module: 'nuclear', sim: 'shield', mode: 'sandbox',
+        params: {radiation: 'gamma', material: 'lead', thickness: 1}, hints: 2},
     {id: 'kepler-laws', module: 'astro', sim: 'kepler', mode: 'sandbox', hints: 2},
     {id: 'solar-system-model', module: 'astro', sim: 'solar', mode: 'sandbox', hints: 2},
     {id: 'hubble-law', module: 'astro', sim: 'expansion', mode: 'sandbox', hints: 2},
@@ -157,7 +194,19 @@ export const PRESETS = [
 export const presetById = (id) => PRESETS.find((p) => p.id === id) || null;
 
 /**
+ * Turn a scenario into what the workspace runs, loading only the required module on demand.
+ *
+ * @param {Object} config physlab-v1 scenario, valid
+ * @returns {Promise<Object|null>}
+ */
+export const expandAsync = async(config) => {
+    await loadModule(config.module);
+    return expand(config);
+};
+
+/**
  * Turn a scenario into what the workspace runs: the preset's settings under the scenario's own.
+ * Requires the scenario's module to be loaded first (via loadModule or expandAsync).
  *
  * @param {Object} config physlab-v1 scenario, valid
  * @returns {{module: string, simId: string, sim: Object, preset: Object|null, mode: string, params: Object,

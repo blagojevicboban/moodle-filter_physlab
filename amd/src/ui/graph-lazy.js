@@ -23,8 +23,9 @@
 
 import {COLORS, formatNumber} from './draw-lazy';
 
-/** Colours of the series, in order. */
-const SERIES = ['#1565c0', '#c62828', '#2e7d32', '#6a1b9a', '#ef6c00'];
+/** Colours of the series on light and dark backgrounds, in order. */
+const SERIES_LIGHT = ['#1565c0', '#c62828', '#2e7d32', '#6a1b9a', '#ef6c00'];
+const SERIES_DARK = ['#63b3ed', '#fc8181', '#68d391', '#b794f4', '#f6ad55'];
 
 /**
  * About five round tick values covering [min, max].
@@ -133,9 +134,10 @@ export const drawGraph = (ctx, width, height, graph) => {
     ctx.textAlign = 'right';
     ctx.fillText(graph.xLabel, width - right, height - 4);
 
+    const palette = graph.dark ? SERIES_DARK : SERIES_LIGHT;
     let legendX = left + 6;
     graph.series.forEach((series, i) => {
-        const color = SERIES[i % SERIES.length];
+        const color = palette[i % palette.length];
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
         ctx.lineWidth = 2;

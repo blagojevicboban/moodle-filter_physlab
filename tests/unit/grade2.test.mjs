@@ -26,8 +26,8 @@ import {SIMS as magnetism, MU0, sourceField, electromagnet, circleOf, PARTICLES,
 import {SIMS as oscillations, springPeriod, pendulumPeriod, drivenAmplitude, swingMeasurement}
     from '../../amd/src/modules/oscillations-lazy.js';
 import {waveDisplacement, playSound, doppler, noiseLevel, SOUND_SPEED} from '../../amd/src/modules/waves-lazy.js';
-import {createRng} from '../../amd/src/engine/noise.js';
-import {paramValues, G0} from '../../amd/src/modules/common.js';
+import {createRng} from '../../amd/src/engine/noise-lazy.js';
+import {paramValues, G0} from '../../amd/src/modules/common-lazy.js';
 
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps * Math.max(1, Math.abs(b));
 

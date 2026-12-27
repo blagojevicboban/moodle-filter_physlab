@@ -22,7 +22,7 @@
  */
 
 import {COLORS, disc, label, line, arrow, formatNumber} from '../ui/draw-lazy';
-import {range, select} from './common';
+import {range, select} from './common-lazy';
 
 /** The product h c in eV nm. */
 export const HC = 1239.84;

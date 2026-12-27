@@ -23,7 +23,7 @@
  */
 
 import {COLORS, arrow, block, ground, label, line, formatNumber} from '../ui/draw-lazy';
-import {G0, range, check, select, deg} from './common';
+import {G0, range, check, select, deg} from './common-lazy';
 
 /** Length of the surface in metres; the block starts in the middle. */
 export const SLOPE_LENGTH = 10;

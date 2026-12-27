@@ -28,8 +28,8 @@ import {SIMS as energy, pendulumEnergy, pendulumDerivative, minimumLoopHeight, l
 import {SIMS as gravity, tubeStep, projectile, surfaceGravity, reactionTime, RULER} from '../../amd/src/modules/gravity-lazy.js';
 import {convertQuantity, siUnit, resultant} from '../../amd/src/modules/measure-lazy.js';
 import {rk4Step} from '../../amd/src/engine/integrator-lazy.js';
-import {createRng} from '../../amd/src/engine/noise.js';
-import {paramValues, G0} from '../../amd/src/modules/common.js';
+import {createRng} from '../../amd/src/engine/noise-lazy.js';
+import {paramValues, G0} from '../../amd/src/modules/common-lazy.js';
 
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps * Math.max(1, Math.abs(b));
 

@@ -1,18 +1,60 @@
 .filter-physlab-workspace {
-    border: 1px solid #dee2e6;
+    --pl-bg: #f8f9fa;
+    --pl-surface: #fff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --pl-accent: #0f6cbf;
+    --pl-error: #ca3120;
+    border: 1px solid var(--pl-border);
     border-radius: 0.5rem;
     padding: 0.75rem 1rem;
     margin: 0.5rem 0;
-    background: #f8f9fa;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+}
+
+.filter-physlab-workspace.filter-physlab-dark,
+[data-bs-theme="dark"] .filter-physlab-workspace {
+    --pl-bg: #161b22;
+    --pl-surface: #0d1117;
+    --pl-border: #30363d;
+    --pl-text: #e6edf3;
+    --pl-muted: #8b949e;
+    --pl-accent: #58a6ff;
+    --pl-error: #f85149;
+}
+
+.filter-physlab-workspace.filter-physlab-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    margin: 0;
+    border-radius: 0;
+    overflow: auto;
+    padding: 1rem 1.25rem;
+}
+
+.filter-physlab-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.filter-physlab-tools {
+    display: flex;
+    gap: 0.25rem;
 }
 
 .filter-physlab-title {
     font-weight: 600;
-    margin-bottom: 0.25rem;
 }
 
 .filter-physlab-where {
-    color: #6c757d;
+    color: var(--pl-muted);
     font-size: 0.875rem;
     margin-bottom: 0.5rem;
 }
@@ -23,7 +65,7 @@
 }
 
 .filter-physlab-error {
-    color: #ca3120;
+    color: var(--pl-error);
 }
 
 .filter-physlab-task {
@@ -31,8 +73,8 @@
 }
 
 .filter-physlab-poe {
-    border-left: 4px solid #0f6cbf;
-    background: #fff;
+    border-left: 4px solid var(--pl-accent);
+    background: var(--pl-surface);
     padding: 0.5rem 0.75rem;
     margin-bottom: 0.75rem;
 }
@@ -67,8 +109,8 @@
 .filter-physlab-graph canvas {
     display: block;
     width: 100%;
-    background: #fff;
-    border: 1px solid #dee2e6;
+    background: var(--pl-surface);
+    border: 1px solid var(--pl-border);
     border-radius: 0.25rem;
 }
 
@@ -118,7 +160,7 @@
 .filter-physlab-status {
     min-height: 1.5rem;
     font-size: 0.875rem;
-    color: #0f6cbf;
+    color: var(--pl-accent);
 }
 
 .filter-physlab-readouts {
@@ -148,8 +190,14 @@
 }
 
 .filter-physlab-tablebox table {
-    background: #fff;
+    background: var(--pl-surface);
+    color: var(--pl-text);
     font-variant-numeric: tabular-nums;
+}
+
+.filter-physlab-row-action {
+    width: 2rem;
+    text-align: center;
 }
 
 .filter-physlab-summary {
@@ -159,4 +207,107 @@
 
 .filter-physlab-hints {
     margin-top: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .filter-physlab-workspace {
+        padding: 0.5rem 0.625rem;
+    }
+
+    .filter-physlab-stage,
+    .filter-physlab-side {
+        flex: 1 1 100%;
+    }
+
+    .filter-physlab-buttons button {
+        min-height: 2.25rem;
+    }
+
+    .filter-physlab-control input[type="range"] {
+        min-height: 2rem;
+    }
+
+    .filter-physlab-graphs {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Class view and Follow the teacher (classlive.js). */
+.filter_physlab-live {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.filter_physlab-live-badge {
+    font-weight: 600;
+}
+
+.filter_physlab-cls {
+    width: 96vw;
+    max-width: 80rem;
+    max-height: 92vh;
+    padding: 0.75rem;
+    border: 1px solid #888;
+    border-radius: 0.5rem;
+}
+
+.filter_physlab-cls-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.filter_physlab-cls-body {
+    display: grid;
+    grid-template-columns: minmax(10rem, 16rem) 1fr;
+    gap: 0.75rem;
+}
+
+.filter_physlab-cls-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-height: 70vh;
+    overflow: auto;
+}
+
+.filter_physlab-cls-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    text-align: left;
+    border: 1px solid #888;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: inherit;
+}
+
+.filter_physlab-cls-card.active {
+    border-color: #0f6cbf;
+    box-shadow: 0 0 0 2px #0f6cbf;
+}
+
+.filter_physlab-cls-large {
+    min-width: 0;
+    overflow: auto;
+    max-height: 75vh;
+}
+
+.filter_physlab-cls-note,
+.filter_physlab-cls-empty,
+.filter_physlab-cls-missing {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+@media (max-width: 40rem) {
+    .filter_physlab-cls-body {
+        grid-template-columns: 1fr;
+    }
 }

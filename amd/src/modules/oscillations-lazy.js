@@ -25,9 +25,9 @@
 
 import {COLORS, disc, label, line, formatNumber} from '../ui/draw-lazy';
 import {rk4Step} from '../engine/integrator-lazy';
-import {originFit} from '../engine/fit';
-import {reading} from '../engine/noise';
-import {G0, GRAVITY, range, select, deg} from './common';
+import {originFit} from '../engine/fit-lazy';
+import {reading} from '../engine/noise-lazy';
+import {G0, GRAVITY, range, select, deg} from './common-lazy';
 
 /**
  * Draw a spring as a zigzag between two points in pixels.
