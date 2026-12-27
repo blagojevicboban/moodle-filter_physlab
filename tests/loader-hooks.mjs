@@ -14,11 +14,15 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Lets Node resolve Moodle-style extension-less relative imports ('./model') used by amd/src.
+ * Lets Node resolve Moodle-style extension-less relative imports ('./model') and full module names
+ * ('filter_physlab/model', needed by dynamic imports) used by amd/src.
  *
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+const own = (specifier) => (specifier.startsWith('filter_physlab/')
+    ? new URL(`../amd/src/${specifier.slice('filter_physlab/'.length)}.js`, import.meta.url).href : specifier);
+
 export async function resolve(specifier, context, nextResolve) {
     if (specifier.startsWith('.') && !/\.[cm]?js$/.test(specifier)) {
         try {
@@ -27,7 +31,7 @@ export async function resolve(specifier, context, nextResolve) {
             // Fall through to the default resolution.
         }
     }
-    return nextResolve(specifier, context);
+    return nextResolve(own(specifier), context);
 }
 
 /**
@@ -46,5 +50,5 @@ export function resolveSync(specifier, context, nextResolve) {
             // Fall through to the default resolution.
         }
     }
-    return nextResolve(specifier, context);
+    return nextResolve(own(specifier), context);
 }

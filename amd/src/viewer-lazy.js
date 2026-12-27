@@ -131,7 +131,7 @@ const show = async(element, work = null) => {
             const str = await loadStrings(stringKeys(run));
             const handle = mount(element, run, config, str);
             if (work && work.contextid && element.dataset.readonly !== '1' && !element.closest('.que')) {
-                const {attach} = await import('./classlive-lazy');
+                const {attach} = await import('filter_physlab/classlive-lazy');
                 const original = handle.getState();
                 attach({
                     adapter: {
@@ -142,6 +142,8 @@ const show = async(element, work = null) => {
                         setState: handle.setState,
                         onChange: handle.onChange,
                         mount: (target, json) => {
+                            // The teacher only looks at the copy of a student.
+                            target.dataset.readonly = '1';
                             const h = mount(target, run, config, str);
                             if (json) {
                                 h.setState(json);

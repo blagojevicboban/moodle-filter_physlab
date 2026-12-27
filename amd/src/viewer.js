@@ -30,7 +30,7 @@ export const init = (work = null) => {
     if (!document.querySelector('[data-physlab]:not([data-physlab-ready])')) {
         return;
     }
-    import('./viewer-lazy').then((mod) => {
+    import('filter_physlab/viewer-lazy').then((mod) => {
         mod.init(work);
         return null;
     }).catch(() => null);

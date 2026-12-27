@@ -531,6 +531,21 @@ export const mount = (element, run, config, str) => {
         updateButtons();
     }
 
+    /**
+     * Forget the prediction, so that the student can choose again (another state was set, such as the own work after
+     * following the teacher).
+     */
+    function unlockPrediction() {
+        prediction = null;
+        poeBox.querySelectorAll('input').forEach((input) => {
+            input.checked = false;
+            input.disabled = readonly;
+        });
+        poeBox.querySelector('button').disabled = readonly;
+        poeBox.querySelectorAll('.filter-physlab-poe-note, .filter-physlab-poe-result').forEach((node) => node.remove());
+        updateButtons();
+    }
+
     const body = el('div', 'filter-physlab-body');
     const stageBox = el('div', 'filter-physlab-stage');
     const canvas = document.createElement('canvas');
@@ -838,7 +853,8 @@ export const mount = (element, run, config, str) => {
         new ResizeObserver(() => render()).observe(stageBox);
     }
 
-    const getState = () => JSON.stringify({params: p, rows, prediction});
+    // The state names the exercise, so two exercises of a page with the same parameters keep separate copies.
+    const getState = () => JSON.stringify({module: run.module, sim: run.simId, preset: presetId, params: p, rows, prediction});
     const setState = (json) => {
         try {
             const data = JSON.parse(json);
@@ -851,7 +867,8 @@ export const mount = (element, run, config, str) => {
                         input.value = String(p[def.id]);
                         const v = row.querySelector('.filter-physlab-control-value');
                         if (v) {
-                            v.textContent = `${shownNumber(p[def.id], 3, def.whole)} ${def.unit || ''}`.trim();
+                            const whole = Number.isInteger(def.step) && Number.isInteger(def.min);
+                            v.textContent = `${shownNumber(p[def.id], 3, whole)} ${def.unit || ''}`.trim();
                         }
                     }
                 });
@@ -862,8 +879,11 @@ export const mount = (element, run, config, str) => {
                     renderTable();
                 }
             }
-            if (data && Number.isInteger(data.prediction) && poe && prediction === null) {
-                lockPrediction(data.prediction);
+            if (data && poe && data.prediction !== prediction) {
+                unlockPrediction();
+                if (Number.isInteger(data.prediction) && data.prediction >= 1 && data.prediction <= poe.options) {
+                    lockPrediction(data.prediction);
+                }
             }
             reset();
         } catch {

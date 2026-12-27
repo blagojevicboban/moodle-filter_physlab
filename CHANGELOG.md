@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0 - 2026-12-27
+
+- Faster pages: a page without PhysLab loads only a tiny entry point, and an exercise loads only its own physics module instead of all 15.
+- Class view: the teacher sees the measurements and predictions of the students in a course. Follow the teacher: the teacher broadcasts the exercise and the students can follow it. New tables filter_physlab_work and filter_physlab_live, three capabilities, a cleanup task, and the Privacy API for both tables.
+- Dark theme for the interface, the scenes and the graphs, and a fullscreen button.
+- Table of measurements: delete one row, export as CSV; the attribute data-readonly="1" locks the table and the prediction.
+- Three project exercises: house insulation, the war of the currents, nuclear safety. 88 exercises in all.
+- Layout for narrow screens, keyboard shortcuts (Space, dot, R, Esc) and labels of the canvases for screen readers.
+- Maturity: beta.
+
 ## 0.8.1 - 2026-12-20
 
 - Faster pages on the whole site: the internal modules are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages that use the plugin.

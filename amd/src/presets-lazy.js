@@ -24,21 +24,21 @@
 
 /** Lazy loaders for each physics module, so a page downloads only the module it needs. */
 const MODULE_LOADERS = {
-    measure: () => import('./modules/measure-lazy'),
-    kinematics: () => import('./modules/kinematics-lazy'),
-    dynamics: () => import('./modules/dynamics-lazy'),
-    energy: () => import('./modules/energy-lazy'),
-    gravity: () => import('./modules/gravity-lazy'),
-    fluids: () => import('./modules/fluids-lazy'),
-    thermal: () => import('./modules/thermal-lazy'),
-    electrostatics: () => import('./modules/electrostatics-lazy'),
-    magnetism: () => import('./modules/magnetism-lazy'),
-    oscillations: () => import('./modules/oscillations-lazy'),
-    waves: () => import('./modules/waves-lazy'),
-    optics: () => import('./modules/optics-lazy'),
-    quantum: () => import('./modules/quantum-lazy'),
-    nuclear: () => import('./modules/nuclear-lazy'),
-    astro: () => import('./modules/astro-lazy'),
+    measure: () => import('filter_physlab/modules/measure-lazy'),
+    kinematics: () => import('filter_physlab/modules/kinematics-lazy'),
+    dynamics: () => import('filter_physlab/modules/dynamics-lazy'),
+    energy: () => import('filter_physlab/modules/energy-lazy'),
+    gravity: () => import('filter_physlab/modules/gravity-lazy'),
+    fluids: () => import('filter_physlab/modules/fluids-lazy'),
+    thermal: () => import('filter_physlab/modules/thermal-lazy'),
+    electrostatics: () => import('filter_physlab/modules/electrostatics-lazy'),
+    magnetism: () => import('filter_physlab/modules/magnetism-lazy'),
+    oscillations: () => import('filter_physlab/modules/oscillations-lazy'),
+    waves: () => import('filter_physlab/modules/waves-lazy'),
+    optics: () => import('filter_physlab/modules/optics-lazy'),
+    quantum: () => import('filter_physlab/modules/quantum-lazy'),
+    nuclear: () => import('filter_physlab/modules/nuclear-lazy'),
+    astro: () => import('filter_physlab/modules/astro-lazy'),
 };
 
 /** Cache of loaded module SIMS maps. */

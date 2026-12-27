@@ -90,7 +90,7 @@ class live extends external_api {
             return ['seq' => 0, 'followers' => 0];
         }
         if (strlen($params['state']) > self::MAX_SIZE || strlen($params['extra']) > self::MAX_SIZE) {
-            throw new \invalid_parameter_exception('The algorithm is too long');
+            throw new \invalid_parameter_exception('The work is too long');
         }
         $fields = ['state' => $params['state'], 'extra' => $params['extra'], 'timemodified' => time()];
         if ($record) {
