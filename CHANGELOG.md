@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 - 2026-12-28
+
+- Fixed: Class view now lists the students who have not started.
+- Fixed: in a course with separate groups the teacher gets the newest copies of their own groups, also when other groups have many copies.
+
 ## 0.9.0 - 2026-12-27
 
 - Faster pages: a page without PhysLab loads only a tiny entry point, and an exercise loads only its own physics module instead of all 15.
