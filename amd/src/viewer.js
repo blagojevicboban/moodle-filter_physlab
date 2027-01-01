@@ -25,13 +25,14 @@
  * Show every embedded exercise of the page that is not shown yet.
  *
  * @param {Object|null} [work] class view / follow the teacher capabilities for this page
+ * @param {Object|null} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (work = null) => {
+export const init = (work = null, tutor = null) => {
     if (!document.querySelector('[data-physlab]:not([data-physlab-ready])')) {
         return;
     }
     import('filter_physlab/viewer-lazy').then((mod) => {
-        mod.init(work);
+        mod.init(work, tutor);
         return null;
     }).catch(() => null);
 };

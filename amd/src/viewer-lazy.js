@@ -116,12 +116,59 @@ const card = (element, title, lines) => {
 };
 
 /**
+ * Mount the optional Lab Tutor character (local_labtutor) beside an editable PhysLab simulation.
+ *
+ * @param {HTMLElement} element
+ * @param {Object} handle
+ * @param {Object} config
+ * @param {?Object} tutor
+ */
+const addTutor = async(element, handle, config, tutor) => {
+    if (!tutor || element.dataset.readonly === '1' || element.closest('.que') || !handle || !handle.root) {
+        return;
+    }
+    const before = element.previousElementSibling;
+    const prev = before && /^(P|H[1-6]|DIV)$/.test(before.tagName) && !before.querySelector('[data-physlab]')
+        ? before.textContent.trim().slice(0, 1200) : '';
+    const task = [config.title || '', prev].filter(Boolean).join('\n').slice(0, 1500);
+    try {
+        const {mount: mountTutor} = await import('local_labtutor/avatar');
+        await mountTutor(handle.root, {
+            contextid: tutor.contextid,
+            kind: 'physlab',
+            name: tutor.name,
+            ai: tutor.ai,
+            openquiz: tutor.openquiz || '',
+            speech: Boolean(tutor.speech),
+            speechlang: tutor.speechlang || '',
+            lang: () => config.module || 'Physics',
+            getTask: () => task,
+            getWork: () => {
+                try {
+                    return typeof handle.getState === 'function' ? String(handle.getState()).slice(0, 4000) : '';
+                } catch (e) {
+                    return '';
+                }
+            },
+            getProblem: () => {
+                const el = handle.root.querySelector('.alert-danger, .filter-physlab-error, [role="alert"]');
+                return el ? el.textContent.trim().slice(0, 1000) : '';
+            },
+            getOutcome: () => (handle.root.querySelector('.alert-danger, .filter-physlab-error') ? 'error' : ''),
+        });
+    } catch (e) {
+        // Optional companion plugin: without local_labtutor the simulation works as before.
+    }
+};
+
+/**
  * Show one embedded exercise.
  *
  * @param {HTMLElement} element
  * @param {Object|null} [work]
+ * @param {Object|null} [tutor]
  */
-const show = async(element, work = null) => {
+const show = async(element, work = null, tutor = null) => {
     element.setAttribute('data-physlab-ready', '1');
     setDecimalSeparator(await getString('decsep', 'langconfig'));
     const {config, errors, preset} = readEmbed(element);
@@ -130,6 +177,7 @@ const show = async(element, work = null) => {
         if (run) {
             const str = await loadStrings(stringKeys(run));
             const handle = mount(element, run, config, str);
+            addTutor(element, handle, config, tutor);
             if (work && work.contextid && element.dataset.readonly !== '1' && !element.closest('.que')) {
                 const {attach} = await import('filter_physlab/classlive-lazy');
                 const original = handle.getState();
@@ -178,10 +226,11 @@ const show = async(element, work = null) => {
  * Show every embedded exercise of the page that is not shown yet.
  *
  * @param {Object|null} [work]
+ * @param {Object|null} [tutor]
  */
-export const init = (work = null) => {
+export const init = (work = null, tutor = null) => {
     document.querySelectorAll('[data-physlab]:not([data-physlab-ready])').forEach((element) => {
-        show(element, work).catch(() => {
+        show(element, work, tutor).catch(() => {
             element.removeAttribute('data-physlab-ready');
         });
     });
