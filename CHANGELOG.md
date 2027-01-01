@@ -2,6 +2,7 @@
 
 ## 1.0.0 (2027010100), 2027-01-01
 
+- Optional Lab Tutor: with the plugin `local_labtutor` installed and switched on, a tutor character beside an exercise gives three levels of hints, never the solution. Without that plugin nothing changes.
 - Graduated from beta to `MATURITY_STABLE` (1.0.0).
 
 ## 0.9.1 - 2026-12-28
