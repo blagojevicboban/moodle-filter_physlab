@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (2027010100), 2027-01-01
+
+- Graduated from beta to `MATURITY_STABLE` (1.0.0).
+
 ## 0.9.1 - 2026-12-28
 
 - Fixed: Class view now lists the students who have not started.

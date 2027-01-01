@@ -25,10 +25,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'filter_physlab';
-$plugin->version   = 2026122800;
+$plugin->version   = 2027010100;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
-$plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '0.9.1';
+$plugin->maturity  = MATURITY_STABLE;
+$plugin->release   = '1.0.0';
 $plugin->source    = 'https://github.com/blagojevicboban/moodle-filter_physlab';
 $plugin->tracker   = 'https://github.com/blagojevicboban/moodle-filter_physlab/issues';
