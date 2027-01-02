@@ -14,8 +14,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The workspace of an exercise: the scene, the controls, run, pause, step and reset, readouts, live graphs, the table
- * of measurements, the predict-observe-explain step and the hints.
+ * The workspace of an exercise: wires the Mustache shell (templates/workspace.mustache) with the simulation engine,
+ * controls, run/pause/step/reset, readouts, live graphs, measurement table and predict-observe-explain step.
  *
  * The simulation advances with its own fixed time step; the animation only decides how many steps to take per frame,
  * so the numbers do not depend on the computer.
@@ -28,10 +28,14 @@
 import {createRng} from './engine/noise-lazy';
 import {linearFit, originFit} from './engine/fit-lazy';
 import {paramValues} from './modules/common-lazy';
-import {makeView, formatNumber, applyTheme} from './ui/draw-lazy';
+import {makeView, applyTheme} from './ui/draw-lazy';
 import {drawGraph} from './ui/graph-lazy';
 import {buildPoeBox, renderPoeResult} from './ui/poe-lazy';
 import {renderMeasurementTable} from './ui/table-lazy';
+import {el, shownNumber, fitCanvas, workspaceContext, bindHeaderTools, paramControl, buildGraphs,
+    bindShortcuts, watchResize} from './ui/controls-lazy';
+
+export {shownNumber, workspaceContext};
 
 /** Strings of the workspace itself. */
 export const UI_KEYS = ['run', 'pause', 'step', 'reset', 'speed', 'table', 'copy', 'copied', 'clear', 'hints',
@@ -43,17 +47,6 @@ const SPEEDS = [0.1, 0.25, 0.5, 1, 2];
 
 /** Simulated seconds between two points of a graph. */
 const SAMPLE = 0.02;
-
-/**
- * A number as it is shown: a count (whole) without decimals, anything else with its significant figures.
- *
- * @param {number} value
- * @param {number} digits significant figures
- * @param {boolean} [whole] the quantity is a count, such as turns or paper clips
- * @returns {string}
- */
-export const shownNumber = (value, digits, whole = false) => (whole && Number.isInteger(value) ? String(value)
-    : formatNumber(value, digits));
 
 /**
  * The columns of the table of a simulation for some parameters.
@@ -165,209 +158,6 @@ const graphSeries = (g, samples, rows, axis, str) => {
 };
 
 /**
- * Create an element.
- *
- * @param {string} tag
- * @param {string} [className]
- * @param {string} [text]
- * @returns {HTMLElement}
- */
-const el = (tag, className = '', text = '') => {
-    const node = document.createElement(tag);
-    if (className) {
-        node.className = className;
-    }
-    if (text) {
-        node.textContent = text;
-    }
-    return node;
-};
-
-/**
- * Size a canvas to its box and the pixel ratio of the screen.
- *
- * @param {HTMLCanvasElement} canvas
- * @param {number} height CSS pixels
- * @returns {{ctx: CanvasRenderingContext2D, width: number, height: number}}
- */
-const fitCanvas = (canvas, height) => {
-    const width = Math.max(canvas.parentElement.clientWidth, 200);
-    const ratio = window.devicePixelRatio || 1;
-    // Resizing clears the canvas and costs time, so only when the size changed.
-    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-    }
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    return {ctx, width, height};
-};
-
-/**
- * The control of one parameter: a select, a checkbox, a text field or a slider with its value.
- *
- * @param {Object} def the parameter
- * @param {*} value its current value
- * @param {Function} str strings
- * @returns {{row: HTMLElement, input: HTMLElement, read: Function}} read() gives the value of the control
- */
-const paramControl = (def, value, str) => {
-    const row = el('label', 'filter-physlab-control');
-    row.appendChild(el('span', 'filter-physlab-control-label', str(`param_${def.id}`)));
-    let input;
-    let read = () => input.value;
-    if (def.type === 'select') {
-        input = document.createElement('select');
-        input.className = 'custom-select form-select form-select-sm';
-        def.options.forEach((o) => {
-            const option = el('option', '', str(`opt_${def.id}_${o}`));
-            option.value = o;
-            input.appendChild(option);
-        });
-        input.value = value;
-    } else if (def.type === 'check') {
-        input = document.createElement('input');
-        input.type = 'checkbox';
-        input.checked = value;
-        read = () => input.checked;
-    } else if (def.type === 'text') {
-        input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'form-control form-control-sm';
-        input.value = value;
-        input.maxLength = 200;
-    } else {
-        input = document.createElement('input');
-        input.type = 'range';
-        input.min = def.min;
-        input.max = def.max;
-        input.step = def.step;
-        input.value = value;
-        // A slider of whole steps (turns, degrees, sources) shows whole numbers.
-        const whole = Number.isInteger(def.step) && Number.isInteger(def.min);
-        const shown = el('span', 'filter-physlab-control-value', `${shownNumber(value, 3, whole)} ${def.unit}`.trim());
-        row.appendChild(shown);
-        input.addEventListener('input', () => {
-            shown.textContent = `${shownNumber(Number(input.value), 3, whole)} ${def.unit}`.trim();
-        });
-        read = () => Number(input.value);
-    }
-    input.dataset.param = def.id;
-    row.appendChild(input);
-    return {row, input, read};
-};
-
-/**
- * The hints of the preset and of the teacher, folded.
- *
- * @param {Object} run the expanded scenario
- * @param {Function} str strings
- * @returns {HTMLElement|null}
- */
-const hintsBox = (run, str) => {
-    const hints = [];
-    const preset = run.preset;
-    const count = preset ? preset.hints || 0 : 0;
-    for (let i = 1; i <= count; i++) {
-        hints.push(str(`preset_${preset.id}_hint${i}`));
-    }
-    hints.push(...run.hints);
-    if (!hints.length) {
-        return null;
-    }
-    const details = el('details', 'filter-physlab-hints');
-    details.appendChild(el('summary', '', str('hints')));
-    const list = el('ol');
-    hints.forEach((h) => list.appendChild(el('li', '', h)));
-    details.appendChild(list);
-    return details;
-};
-
-/**
- * The title of the exercise, theme/fullscreen tools and the task of its preset.
- *
- * @param {HTMLElement} frame
- * @param {Object} run the expanded scenario
- * @param {Function} str strings
- * @param {{onTheme: Function, onResize: Function}} hooks
- * @returns {{titleText: string, isDark: Function, exitFullscreen: Function}}
- */
-const heading = (frame, run, str, hooks) => {
-    const preset = run.preset;
-    const fallback = preset ? str(`preset_${preset.id}_title`) : str(`module_${run.module}`);
-    const titleText = run.title || fallback;
-    const header = el('div', 'filter-physlab-header');
-    header.appendChild(el('div', 'filter-physlab-title', titleText));
-    const tools = el('div', 'filter-physlab-tools');
-    let dark = document.documentElement.dataset.bsTheme === 'dark';
-    const syncTheme = () => {
-        frame.classList.toggle('filter-physlab-dark', dark);
-        themeBtn.textContent = str(dark ? 'themelight' : 'themedark');
-    };
-    const themeBtn = el('button', 'btn btn-outline-secondary btn-sm');
-    themeBtn.type = 'button';
-    themeBtn.addEventListener('click', () => {
-        dark = !dark;
-        syncTheme();
-        hooks.onTheme();
-    });
-    syncTheme();
-    let full = false;
-    const fsBtn = el('button', 'btn btn-outline-secondary btn-sm', str('fullscreen'));
-    fsBtn.type = 'button';
-    const setFull = (on) => {
-        full = on;
-        frame.classList.toggle('filter-physlab-fullscreen', full);
-        fsBtn.textContent = str(full ? 'exitfullscreen' : 'fullscreen');
-        hooks.onResize();
-    };
-    fsBtn.addEventListener('click', () => {
-        if (!full && frame.requestFullscreen) {
-            frame.requestFullscreen().then(() => {
-                setFull(true);
-                return null;
-            }).catch(() => setFull(true));
-        } else if (full && document.fullscreenElement === frame && document.exitFullscreen) {
-            document.exitFullscreen().catch(() => null);
-            setFull(false);
-        } else {
-            setFull(!full);
-        }
-    });
-    const printBtn = el('button', 'btn btn-outline-secondary btn-sm', str('print'));
-    printBtn.type = 'button';
-    printBtn.addEventListener('click', () => {
-        if (typeof window.print === 'function') {
-            window.print();
-        }
-    });
-    const onFullscreenChange = () => {
-        if (!frame.isConnected) {
-            document.removeEventListener('fullscreenchange', onFullscreenChange);
-            return;
-        }
-        if (full && document.fullscreenElement !== frame) {
-            setFull(false);
-        }
-    };
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    tools.append(themeBtn, printBtn, fsBtn);
-    header.appendChild(tools);
-    frame.appendChild(header);
-    if (preset) {
-        frame.appendChild(el('p', 'filter-physlab-task', str(`preset_${preset.id}_task`)));
-    }
-    return {
-        titleText,
-        isDark: () => dark,
-        exitFullscreen: () => full && setFull(false),
-        cleanup: () => document.removeEventListener('fullscreenchange', onFullscreenChange),
-    };
-};
-
-/**
  * Tell the page about the exercise: a bubbling event physlab:<type> on the embed (qtype_physlab listens).
  *
  * @param {HTMLElement} element the embed
@@ -424,150 +214,61 @@ export const savedPrediction = (element, poe) => {
 };
 
 /**
- * Bind keyboard shortcuts for the simulation workspace.
+ * Build the simulation action buttons (run/pause, step, reset, speed, and custom actions).
  *
- * @param {HTMLElement} frame
- * @param {{exitFullscreen: Function}} head
- * @param {{run: HTMLButtonElement|null, step: HTMLButtonElement|null, canReset: boolean, reset: Function}} controls
+ * @param {HTMLElement} host
+ * @param {Object} opts
+ * @returns {{runButton: HTMLButtonElement|null, stepButton: HTMLButtonElement|null}}
  */
-const bindShortcuts = (frame, head, controls) => {
-    frame.addEventListener('keydown', (e) => {
-        const tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
-            return;
-        }
-        if (e.key === 'Escape') {
-            head.exitFullscreen();
-        } else if (e.key === ' ' && controls.run && !controls.run.disabled) {
-            e.preventDefault();
-            controls.run.click();
-        } else if (e.key === '.' && controls.step && !controls.step.disabled) {
-            e.preventDefault();
-            controls.step.click();
-        } else if ((e.key === 'r' || e.key === 'R') && controls.canReset) {
-            controls.reset();
-        }
-    });
-};
-
-/**
- * Build the readout definition list for a simulation.
- *
- * @param {Object[]} list
- * @param {Function} str
- * @returns {{node: HTMLElement, values: Object}}
- */
-const buildReadouts = (list, str) => {
-    const node = el('dl', 'filter-physlab-readouts');
-    const values = {};
-    list.forEach((r) => {
-        node.appendChild(el('dt', '', str(`q_${r.id}`)));
-        values[r.id] = el('dd');
-        node.appendChild(values[r.id]);
-    });
-    return {node, values};
-};
-
-/**
- * Export a canvas as a PNG image with a solid background matching the current theme.
- *
- * @param {HTMLCanvasElement} canvas
- * @param {string} filename
- * @param {boolean} dark
- */
-const downloadCanvasPng = (canvas, filename, dark) => {
-    const out = document.createElement('canvas');
-    out.width = canvas.width;
-    out.height = canvas.height;
-    const ctx = out.getContext('2d');
-    ctx.fillStyle = dark ? '#0d1117' : '#ffffff';
-    ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(canvas, 0, 0);
-    const link = document.createElement('a');
-    link.href = out.toDataURL('image/png');
-    link.download = `${filename}.png`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-};
-
-/**
- * Build the graph canvas boxes for a simulation.
- *
- * @param {Object[]} graphs
- * @param {Function} str
- * @param {{filename: string, isDark: Function}} [opts]
- * @returns {{container: HTMLElement|null, canvases: {box: HTMLElement, canvas: HTMLCanvasElement}[]}}
- */
-const buildGraphs = (graphs, str, opts = {filename: 'physlab', isDark: () => false, onHover: () => null}) => {
-    const canvases = (graphs || []).map((g, idx) => {
-        const box = el('div', 'filter-physlab-graph');
-        const c = document.createElement('canvas');
-        c.setAttribute('role', 'img');
-        c.setAttribute('aria-label', `${g.y.map((y) => str(`q_${y}`)).join(', ')} (${str(`q_${g.x}`)})`);
-        const item = {box, canvas: c, cursorX: null};
-        const setCursor = (e) => {
-            const rect = c.getBoundingClientRect();
-            item.cursorX = e.clientX - rect.left;
-            opts.onHover(idx);
-        };
-        c.addEventListener('pointermove', setCursor);
-        c.addEventListener('pointerdown', setCursor);
-        c.addEventListener('pointerleave', () => {
-            item.cursorX = null;
-            opts.onHover(idx);
+const buildButtons = (host, opts) => {
+    const {sim, dynamic, readonly, str, onToggleRun, onStep, onReset, onSpeed, onAction} = opts;
+    const buttons = el('div', 'filter-physlab-buttons');
+    const addBtn = (key, handler) => {
+        const b = el('button', 'btn btn-secondary btn-sm', str(key));
+        b.type = 'button';
+        b.addEventListener('click', handler);
+        buttons.appendChild(b);
+        return b;
+    };
+    let runButton = null;
+    let stepButton = null;
+    if (dynamic && !sim.realtime) {
+        runButton = addBtn('run', onToggleRun);
+        runButton.classList.replace('btn-secondary', 'btn-primary');
+        stepButton = addBtn('step', onStep);
+        addBtn('reset', onReset);
+        const speedBox = el('label', 'filter-physlab-speed', `${str('speed')} `);
+        const speedSelect = document.createElement('select');
+        speedSelect.className = 'custom-select form-select form-select-sm';
+        SPEEDS.forEach((s) => {
+            const option = el('option', '', `×${s}`);
+            option.value = String(s);
+            speedSelect.appendChild(option);
         });
-        box.appendChild(c);
-        const tools = el('div', 'filter-physlab-graph-tools');
-        const pngBtn = el('button', 'btn btn-outline-secondary btn-sm', str('exportpng'));
-        pngBtn.type = 'button';
-        pngBtn.addEventListener('click', () => {
-            downloadCanvasPng(c, `${opts.filename}-graph-${idx + 1}`, opts.isDark());
-        });
-        tools.appendChild(pngBtn);
-        box.appendChild(tools);
-        return item;
-    });
-    if (!canvases.length) {
-        return {container: null, canvases};
+        speedSelect.value = '1';
+        speedSelect.addEventListener('change', () => onSpeed(Number(speedSelect.value)));
+        speedBox.appendChild(speedSelect);
+        buttons.appendChild(speedBox);
     }
-    const container = el('div', 'filter-physlab-graphs');
-    canvases.forEach((g) => container.appendChild(g.box));
-    return {container, canvases};
-};
-
-/**
- * Observe a container for resizes, auto-disconnecting when the workspace leaves the DOM.
- *
- * @param {HTMLElement} frame
- * @param {HTMLElement} target
- * @param {Function} onResize
- * @param {Function} onDetach
- * @returns {Function} disconnect callback
- */
-const watchResize = (frame, target, onResize, onDetach) => {
-    if (typeof ResizeObserver === 'undefined') {
-        return () => null;
-    }
-    const observer = new ResizeObserver(() => {
-        if (!frame.isConnected) {
-            observer.disconnect();
-            onDetach();
-            return;
+    (sim.actions || []).forEach((action) => {
+        if (!readonly) {
+            addBtn(`action_${action.id}`, () => onAction(action));
         }
-        onResize();
     });
-    observer.observe(target);
-    return () => observer.disconnect();
+    if (buttons.childNodes.length) {
+        host.replaceChildren(buttons);
+    }
+    return {runButton, stepButton};
 };
 
 /**
- * Build the workspace of an exercise in an element.
+ * Bind the workspace of an exercise inside an element whose Mustache shell has been rendered.
  *
  * @param {HTMLElement} element the embed
  * @param {Object} run the expanded scenario (presets.expand)
  * @param {Object} config the scenario
  * @param {Function} str the language string of a key, str(key, param)
+ * @returns {{root: HTMLElement, getState: Function, setState: Function, onChange: Function, destroy: Function}}
  */
 export const mount = (element, run, config, str) => {
     const {sim, preset} = run;
@@ -587,17 +288,15 @@ export const mount = (element, run, config, str) => {
     const poe = run.mode === 'poe' && preset && preset.poe ? preset.poe : null;
     let prediction = null;
 
-    const frame = el('div', 'filter-physlab-workspace');
-    frame.tabIndex = -1;
-    const head = heading(frame, run, str, {
+    const frame = element.querySelector('.filter-physlab-workspace');
+    const head = bindHeaderTools(frame, str, {
         onTheme: () => render(),
         onResize: () => render(),
     });
 
-    // Predict, observe, explain: the prediction is locked before the experiment can run.
     const poeBox = poe ? buildPoeBox(poe, preset, readonly, str, lockPrediction) : null;
     if (poeBox) {
-        frame.appendChild(poeBox);
+        frame.querySelector('[data-region="poe"]').replaceChildren(poeBox);
     }
 
     /**
@@ -618,8 +317,7 @@ export const mount = (element, run, config, str) => {
     }
 
     /**
-     * Forget the prediction, so that the student can choose again (another state was set, such as the own work after
-     * following the teacher).
+     * Forget the prediction, so that the student can choose again.
      */
     function unlockPrediction() {
         prediction = null;
@@ -632,18 +330,9 @@ export const mount = (element, run, config, str) => {
         updateButtons();
     }
 
-    const body = el('div', 'filter-physlab-body');
-    const stageBox = el('div', 'filter-physlab-stage');
-    const canvas = document.createElement('canvas');
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', head.titleText);
-    stageBox.appendChild(canvas);
-    body.appendChild(stageBox);
-    const side = el('div', 'filter-physlab-side');
-    body.appendChild(side);
-    frame.appendChild(body);
-
-    // Controls of the parameters.
+    const stageBox = frame.querySelector('.filter-physlab-stage');
+    const canvas = stageBox.querySelector('canvas');
+    const controlsHost = frame.querySelector('[data-region="controls"]');
     const controls = el('div', 'filter-physlab-controls');
     const changeListeners = [];
     const emitChange = () => changeListeners.forEach((fn) => fn());
@@ -659,60 +348,39 @@ export const mount = (element, run, config, str) => {
         controls.appendChild(control.row);
     });
     if (sim.params.length) {
-        side.appendChild(controls);
+        controlsHost.replaceChildren(controls);
     }
 
-    // Run, pause, step, reset, speed, and the buttons of the tool.
-    const buttons = el('div', 'filter-physlab-buttons');
-    const button = (key, handler) => {
-        const b = el('button', 'btn btn-secondary btn-sm', str(key));
-        b.type = 'button';
-        b.addEventListener('click', handler);
-        buttons.appendChild(b);
-        return b;
-    };
-    let runButton = null;
-    let stepButton = null;
-    if (dynamic && !sim.realtime) {
-        runButton = button('run', () => {
-            if (sim.done && sim.done(state, p)) {
-                reset();
-            }
-            running = !running;
-            lastFrame = 0;
-            updateButtons();
+    const {runButton, stepButton} = buildButtons(frame.querySelector('[data-region="buttons"]'), {
+        sim,
+        dynamic,
+        readonly,
+        str,
+        onToggleRun: () => {
             if (running) {
+                running = false;
+                updateButtons();
+            } else {
+                if (sim.done && sim.done(state, p)) {
+                    reset();
+                }
+                running = true;
+                lastFrame = 0;
+                updateButtons();
                 window.requestAnimationFrame(tick);
             }
-        });
-        runButton.classList.replace('btn-secondary', 'btn-primary');
-        stepButton = button('step', () => {
+        },
+        onStep: () => {
             running = false;
             advance(1 / 30);
             render();
             updateButtons();
-        });
-        button('reset', reset);
-        const speedBox = el('label', 'filter-physlab-speed', `${str('speed')} `);
-        const speedSelect = document.createElement('select');
-        speedSelect.className = 'custom-select form-select form-select-sm';
-        SPEEDS.forEach((s) => {
-            const option = el('option', '', `×${s}`);
-            option.value = String(s);
-            speedSelect.appendChild(option);
-        });
-        speedSelect.value = '1';
-        speedSelect.addEventListener('change', () => {
-            speed = Number(speedSelect.value);
-        });
-        speedBox.appendChild(speedSelect);
-        buttons.appendChild(speedBox);
-    }
-    (sim.actions || []).forEach((action) => {
-        if (readonly) {
-            return;
-        }
-        button(`action_${action.id}`, () => {
+        },
+        onReset: reset,
+        onSpeed: (val) => {
+            speed = val;
+        },
+        onAction: (action) => {
             const result = action.run(state, p, rng, performance.now() / 1000);
             state = result.state;
             if (result.row) {
@@ -721,44 +389,26 @@ export const mount = (element, run, config, str) => {
                 renderTable();
             }
             render();
-        });
+        },
     });
-    if (buttons.childNodes.length) {
-        side.appendChild(buttons);
-    }
-    const status = el('div', 'filter-physlab-status');
-    status.setAttribute('aria-live', 'polite');
-    side.appendChild(status);
 
-    // Readouts.
-    const {node: readouts, values: readoutValues} = buildReadouts(sim.readouts, str);
-    side.appendChild(readouts);
+    const status = frame.querySelector('.filter-physlab-status');
+    const readoutValues = {};
+    sim.readouts.forEach((r) => {
+        readoutValues[r.id] = frame.querySelector(`[data-readout="${r.id}"]`);
+    });
 
-    // Graphs.
     const {container: graphsContainer, canvases: graphCanvases} = buildGraphs(sim.graphs, str, {
         filename: presetId || run.module,
         isDark: head.isDark,
         onHover: (idx) => renderGraph(idx),
     });
     if (graphsContainer) {
-        frame.appendChild(graphsContainer);
+        frame.querySelector('[data-region="graphs"]').replaceChildren(graphsContainer);
     }
 
-    // The table of measurements.
-    let tableBox = null;
-    if (sim.table) {
-        tableBox = el('div', 'filter-physlab-tablebox');
-        frame.appendChild(tableBox);
-    }
-
-    const hints = hintsBox(run, str);
-    if (hints) {
-        frame.appendChild(hints);
-    }
-
+    const tableBox = frame.querySelector('.filter-physlab-tablebox');
     bindShortcuts(frame, head, {run: runButton, step: stepButton, canReset: dynamic && !sim.realtime, reset});
-
-    element.replaceChildren(frame);
 
     /**
      * The current values, and a graph point when it is due.
@@ -813,18 +463,14 @@ export const mount = (element, run, config, str) => {
      * @param {number} timestamp
      */
     function tick(timestamp) {
-        if (!running) {
-            return;
-        }
-        if (!element.isConnected) {
+        if (!running || !element.isConnected) {
             running = false;
             return;
         }
         const elapsed = lastFrame ? Math.min((timestamp - lastFrame) / 1000, 0.1) : 0;
         lastFrame = timestamp;
         if (sim.realtime) {
-            const dt = elapsed;
-            state = sim.step(state, p, dt, performance.now() / 1000);
+            state = sim.step(state, p, elapsed, performance.now() / 1000);
         } else {
             advance(elapsed * speed);
         }
@@ -897,7 +543,6 @@ export const mount = (element, run, config, str) => {
         const dark = head.isDark();
         applyTheme(dark);
         const values = currentValues();
-        // Values that answer the poe question stay hidden until the experiment has been observed.
         if (poe && !poeBox.querySelector('.filter-physlab-poe-result')) {
             (sim.secret || []).forEach((id) => {
                 values[id] = NaN;
@@ -948,7 +593,6 @@ export const mount = (element, run, config, str) => {
         renderTable();
     }
     reset();
-    // A prediction saved earlier (a question that is opened again) is locked straight away.
     const saved = savedPrediction(element, poe);
     if (saved !== null) {
         lockPrediction(saved);
@@ -963,7 +607,6 @@ export const mount = (element, run, config, str) => {
         stopResize();
     };
 
-    // The state names the exercise, so two exercises of a page with the same parameters keep separate copies.
     const getState = () => JSON.stringify({module: run.module, sim: run.simId, preset: presetId, params: p, rows, prediction});
     const setState = (json) => {
         try {

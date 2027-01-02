@@ -30,9 +30,10 @@
  */
 
 import {getString, getStrings} from 'core/str';
+import Templates from 'core/templates';
 import {parseConfig, topicOf, TOPICS, SCHEMA} from './schema-lazy';
 import {expandAsync, presetById} from './presets-lazy';
-import {mount, stringKeys} from './workspace-lazy';
+import {mount, stringKeys, workspaceContext} from './workspace-lazy';
 import {setDecimalSeparator} from './ui/draw-lazy';
 
 const component = 'filter_physlab';
@@ -176,6 +177,8 @@ const show = async(element, work = null, tutor = null) => {
         const run = await expandAsync(config);
         if (run) {
             const str = await loadStrings(stringKeys(run));
+            const {html, js} = await Templates.renderForPromise('filter_physlab/workspace', workspaceContext(run, str));
+            Templates.replaceNodeContents(element, html, js);
             const handle = mount(element, run, config, str);
             addTutor(element, handle, config, tutor);
             if (work && work.contextid && element.dataset.readonly !== '1' && !element.closest('.que')) {
@@ -192,6 +195,7 @@ const show = async(element, work = null, tutor = null) => {
                         mount: (target, json) => {
                             // The teacher only looks at the copy of a student.
                             target.dataset.readonly = '1';
+                            Templates.replaceNodeContents(target, html, js);
                             const h = mount(target, run, config, str);
                             if (json) {
                                 h.setState(json);
