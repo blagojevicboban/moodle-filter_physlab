@@ -214,5 +214,72 @@ const expansion = {
     },
 };
 
+/** Notable stars on the Hertzsprung-Russell diagram: surface temperature (K), luminosity (Lsun) and spectral class. */
+export const STARS = {
+    sun: {T: 5778, L: 1, cls: 'G2V', color: '#fdd835'},
+    sirius: {T: 9940, L: 25.4, cls: 'A1V', color: '#bbdefb'},
+    vega: {T: 9600, L: 40, cls: 'A0V', color: '#e3f2fd'},
+    proxima: {T: 3042, L: 0.0017, cls: 'M5V', color: '#ef5350'},
+    aldebaran: {T: 3910, L: 439, cls: 'K5III', color: '#ff7043'},
+    betelgeuse: {T: 3500, L: 126000, cls: 'M1I', color: '#e53935'},
+    rigel: {T: 12100, L: 120000, cls: 'B8I', color: '#64b5f6'},
+    siriusb: {T: 25200, L: 0.056, cls: 'DA2', color: '#ffffff'},
+};
+
+/**
+ * Stefan-Boltzmann radius of a star in solar radii from its temperature and luminosity.
+ *
+ * @param {{star: string}} p
+ * @returns {{Tstar: number, Lstar: number, Rstar: number}}
+ */
+export const hrStar = (p) => {
+    const st = STARS[p.star];
+    const ratio = 5778 / st.T;
+    return {Tstar: st.T, Lstar: st.L, Rstar: Math.sqrt(st.L) * ratio * ratio};
+};
+
+const hr = {
+    params: [
+        select('star', Object.keys(STARS), 'sun'),
+    ],
+    world: () => ({xmin: 0, xmax: 12, ymin: 0, ymax: 6}),
+    init: () => ({t: 0}),
+    values: (s, p) => hrStar(p),
+    readouts: [{id: 'Tstar', unit: 'K', whole: true}, {id: 'Lstar', unit: 'L☉'}, {id: 'Rstar', unit: 'R☉'}],
+    graphs: [],
+    draw: (ctx, view, s, p) => {
+        // Log T (reversed: 30000 K on left to 2500 K on right) vs Log L (-4 to +6).
+        const x0 = 1.2;
+        const y0 = 0.8;
+        const w = 10.2;
+        const h = 4.6;
+        const tx = (T) => x0 + w * (Math.log10(35000) - Math.log10(T)) / (Math.log10(35000) - Math.log10(2500));
+        const ty = (L) => y0 + h * (Math.log10(L) + 4) / 10;
+        line(ctx, [view.X(x0), view.Y(y0 + h), view.X(x0), view.Y(y0), view.X(x0 + w), view.Y(y0)], COLORS.ink, 1.5);
+        // Main sequence diagonal band.
+        line(ctx, [view.X(tx(25000)), view.Y(ty(30000)), view.X(tx(5800)), view.Y(ty(1)),
+            view.X(tx(3000)), view.Y(ty(0.002))], COLORS.grid, 10);
+        Object.entries(STARS).forEach(([id, st]) => {
+            const px = view.X(tx(st.T));
+            const py = view.Y(ty(st.L));
+            const sel = id === p.star;
+            disc(ctx, px, py, sel ? 8 : 5, st.color);
+            if (sel) {
+                ctx.save();
+                ctx.strokeStyle = COLORS.ink;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(px, py, 10, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.restore();
+                label(ctx, `${st.cls}`, px + 12, py + 4, {size: 11, bold: true});
+            }
+        });
+        label(ctx, '30 000 K', view.X(x0), view.Y(0.4), {size: 10});
+        label(ctx, '3 000 K', view.X(x0 + w), view.Y(0.4), {align: 'right', size: 10});
+        label(ctx, 'L / L☉', view.X(x0 + 0.1), view.Y(y0 + h + 0.15), {size: 11});
+    },
+};
+
 /** The simulations of the module, by id; the first is the default. */
-export const SIMS = {kepler, solar, expansion};
+export const SIMS = {kepler, solar, expansion, hr};

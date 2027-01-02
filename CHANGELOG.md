@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2027010200), 2027-01-02
+
+- Six new Grade 2 simulations and presets (94 exercises in total): X-ray tube (Duane-Hunt law), laser and stimulated emission, mass defect and nuclear binding energy, prism dispersion of white light, human eye and corrective lenses, and Hertzsprung-Russell diagram.
+- Interactive crosshair and coordinate readout tooltip on all live and laboratory graphs.
+- Print worksheet layout (`@media print` + Print button) and PNG export for every graph.
+- Clean teardown of `fullscreenchange` listeners and `ResizeObserver` when a workspace leaves the DOM.
+- Behat smoke test for embedded exercises.
+
 ## 1.0.0 (2027010100), 2027-01-01
 
 - Optional Lab Tutor: with the plugin `local_labtutor` installed and switched on, a tutor character beside an exercise gives three levels of hints, never the solution. Without that plugin nothing changes.

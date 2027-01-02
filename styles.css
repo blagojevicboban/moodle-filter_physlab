@@ -184,6 +184,42 @@
     margin-top: 0.75rem;
 }
 
+.filter-physlab-graph-tools {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.25rem;
+}
+
+@media print {
+    .filter-physlab-workspace,
+    .filter-physlab-workspace.filter-physlab-dark {
+        --pl-bg: #fff;
+        --pl-surface: #fff;
+        --pl-border: #999;
+        --pl-text: #000;
+        --pl-muted: #444;
+        --pl-accent: #000;
+        background: #fff;
+        color: #000;
+        border: 1px solid #999;
+        break-inside: avoid;
+    }
+
+    .filter-physlab-tools,
+    .filter-physlab-buttons,
+    .filter-physlab-hints,
+    .filter-physlab-graph-tools,
+    .filter-physlab-row-action,
+    .filter_physlab-live {
+        display: none;
+    }
+
+    .filter-physlab-graph,
+    .filter-physlab-tablebox {
+        break-inside: avoid;
+    }
+}
+
 .filter-physlab-tablebox {
     margin-top: 0.75rem;
     overflow-x: auto;

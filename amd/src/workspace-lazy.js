@@ -36,7 +36,7 @@ import {renderMeasurementTable} from './ui/table-lazy';
 /** Strings of the workspace itself. */
 export const UI_KEYS = ['run', 'pause', 'step', 'reset', 'speed', 'table', 'copy', 'copied', 'clear', 'hints',
     'lockprediction', 'runtoobserve', 'yourprediction', 'rightanswer', 'explanation', 'rownumber', 'fitline',
-    'deleterow', 'exitfullscreen', 'exportcsv', 'fullscreen', 'themedark', 'themelight'];
+    'deleterow', 'exitfullscreen', 'exportcsv', 'exportpng', 'fullscreen', 'print', 'themedark', 'themelight'];
 
 /** Speeds of the animation. */
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2];
@@ -336,18 +336,35 @@ const heading = (frame, run, str, hooks) => {
             setFull(!full);
         }
     });
-    document.addEventListener('fullscreenchange', () => {
+    const printBtn = el('button', 'btn btn-outline-secondary btn-sm', str('print'));
+    printBtn.type = 'button';
+    printBtn.addEventListener('click', () => {
+        if (typeof window.print === 'function') {
+            window.print();
+        }
+    });
+    const onFullscreenChange = () => {
+        if (!frame.isConnected) {
+            document.removeEventListener('fullscreenchange', onFullscreenChange);
+            return;
+        }
         if (full && document.fullscreenElement !== frame) {
             setFull(false);
         }
-    });
-    tools.append(themeBtn, fsBtn);
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    tools.append(themeBtn, printBtn, fsBtn);
     header.appendChild(tools);
     frame.appendChild(header);
     if (preset) {
         frame.appendChild(el('p', 'filter-physlab-task', str(`preset_${preset.id}_task`)));
     }
-    return {titleText, isDark: () => dark, exitFullscreen: () => full && setFull(false)};
+    return {
+        titleText,
+        isDark: () => dark,
+        exitFullscreen: () => full && setFull(false),
+        cleanup: () => document.removeEventListener('fullscreenchange', onFullscreenChange),
+    };
 };
 
 /**
@@ -452,20 +469,64 @@ const buildReadouts = (list, str) => {
 };
 
 /**
+ * Export a canvas as a PNG image with a solid background matching the current theme.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {string} filename
+ * @param {boolean} dark
+ */
+const downloadCanvasPng = (canvas, filename, dark) => {
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = dark ? '#0d1117' : '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(canvas, 0, 0);
+    const link = document.createElement('a');
+    link.href = out.toDataURL('image/png');
+    link.download = `${filename}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+};
+
+/**
  * Build the graph canvas boxes for a simulation.
  *
  * @param {Object[]} graphs
  * @param {Function} str
+ * @param {{filename: string, isDark: Function}} [opts]
  * @returns {{container: HTMLElement|null, canvases: {box: HTMLElement, canvas: HTMLCanvasElement}[]}}
  */
-const buildGraphs = (graphs, str) => {
-    const canvases = (graphs || []).map((g) => {
+const buildGraphs = (graphs, str, opts = {filename: 'physlab', isDark: () => false, onHover: () => null}) => {
+    const canvases = (graphs || []).map((g, idx) => {
         const box = el('div', 'filter-physlab-graph');
         const c = document.createElement('canvas');
         c.setAttribute('role', 'img');
         c.setAttribute('aria-label', `${g.y.map((y) => str(`q_${y}`)).join(', ')} (${str(`q_${g.x}`)})`);
+        const item = {box, canvas: c, cursorX: null};
+        const setCursor = (e) => {
+            const rect = c.getBoundingClientRect();
+            item.cursorX = e.clientX - rect.left;
+            opts.onHover(idx);
+        };
+        c.addEventListener('pointermove', setCursor);
+        c.addEventListener('pointerdown', setCursor);
+        c.addEventListener('pointerleave', () => {
+            item.cursorX = null;
+            opts.onHover(idx);
+        });
         box.appendChild(c);
-        return {box, canvas: c};
+        const tools = el('div', 'filter-physlab-graph-tools');
+        const pngBtn = el('button', 'btn btn-outline-secondary btn-sm', str('exportpng'));
+        pngBtn.type = 'button';
+        pngBtn.addEventListener('click', () => {
+            downloadCanvasPng(c, `${opts.filename}-graph-${idx + 1}`, opts.isDark());
+        });
+        tools.appendChild(pngBtn);
+        box.appendChild(tools);
+        return item;
     });
     if (!canvases.length) {
         return {container: null, canvases};
@@ -473,6 +534,31 @@ const buildGraphs = (graphs, str) => {
     const container = el('div', 'filter-physlab-graphs');
     canvases.forEach((g) => container.appendChild(g.box));
     return {container, canvases};
+};
+
+/**
+ * Observe a container for resizes, auto-disconnecting when the workspace leaves the DOM.
+ *
+ * @param {HTMLElement} frame
+ * @param {HTMLElement} target
+ * @param {Function} onResize
+ * @param {Function} onDetach
+ * @returns {Function} disconnect callback
+ */
+const watchResize = (frame, target, onResize, onDetach) => {
+    if (typeof ResizeObserver === 'undefined') {
+        return () => null;
+    }
+    const observer = new ResizeObserver(() => {
+        if (!frame.isConnected) {
+            observer.disconnect();
+            onDetach();
+            return;
+        }
+        onResize();
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
 };
 
 /**
@@ -649,7 +735,11 @@ export const mount = (element, run, config, str) => {
     side.appendChild(readouts);
 
     // Graphs.
-    const {container: graphsContainer, canvases: graphCanvases} = buildGraphs(sim.graphs, str);
+    const {container: graphsContainer, canvases: graphCanvases} = buildGraphs(sim.graphs, str, {
+        filename: presetId || run.module,
+        isDark: head.isDark,
+        onHover: (idx) => renderGraph(idx),
+    });
     if (graphsContainer) {
         frame.appendChild(graphsContainer);
     }
@@ -777,6 +867,30 @@ export const mount = (element, run, config, str) => {
     }
 
     /**
+     * Draw one graph canvas (used both by render() and interactive crosshair hover).
+     *
+     * @param {number} i
+     */
+    function renderGraph(i) {
+        const g = (sim.graphs || [])[i];
+        if (!g) {
+            return;
+        }
+        const dark = head.isDark();
+        applyTheme(dark);
+        const target = fitCanvas(graphCanvases[i].canvas, 170);
+        const axis = (id) => `${str(`q_${id}`)}${unitOf(sim, id, p) ? ` (${unitOf(sim, id, p)})` : ''}`;
+        drawGraph(target.ctx, target.width, target.height, {
+            xLabel: axis(g.x),
+            xMax: g.x === 't' ? sim.xMax : undefined,
+            yZero: g.zero !== false,
+            dark,
+            cursorX: graphCanvases[i].cursorX,
+            series: graphSeries(g, samples, rows, axis, str),
+        });
+    }
+
+    /**
      * Draw the scene, the readouts, the status and the graphs.
      */
     function render() {
@@ -799,17 +913,7 @@ export const mount = (element, run, config, str) => {
         });
         const key = sim.status ? sim.status(state, p) : null;
         status.textContent = key ? str(key) : '';
-        (sim.graphs || []).forEach((g, i) => {
-            const target = fitCanvas(graphCanvases[i].canvas, 170);
-            const axis = (id) => `${str(`q_${id}`)}${unitOf(sim, id, p) ? ` (${unitOf(sim, id, p)})` : ''}`;
-            drawGraph(target.ctx, target.width, target.height, {
-                xLabel: axis(g.x),
-                xMax: g.x === 't' ? sim.xMax : undefined,
-                yZero: g.zero !== false,
-                dark,
-                series: graphSeries(g, samples, rows, axis, str),
-            });
-        });
+        (sim.graphs || []).forEach((g, i) => renderGraph(i));
     }
 
     /**
@@ -849,9 +953,15 @@ export const mount = (element, run, config, str) => {
     if (saved !== null) {
         lockPrediction(saved);
     }
-    if (typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(() => render()).observe(stageBox);
-    }
+    const stopResize = watchResize(frame, stageBox, render, () => {
+        running = false;
+        head.cleanup();
+    });
+    const destroy = () => {
+        running = false;
+        head.cleanup();
+        stopResize();
+    };
 
     // The state names the exercise, so two exercises of a page with the same parameters keep separate copies.
     const getState = () => JSON.stringify({module: run.module, sim: run.simId, preset: presetId, params: p, rows, prediction});
@@ -895,5 +1005,5 @@ export const mount = (element, run, config, str) => {
         element.addEventListener('physlab:table', fn);
         element.addEventListener('physlab:prediction', fn);
     };
-    return {root: frame, getState, setState, onChange};
+    return {root: frame, getState, setState, onChange, destroy};
 };

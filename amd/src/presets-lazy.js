@@ -169,9 +169,14 @@ export const PRESETS = [
     {id: 'curved-mirror', module: 'optics', sim: 'mirror', mode: 'sandbox', params: {shape: 'concave'}, hints: 2},
     {id: 'thin-lens', module: 'optics', sim: 'lens', mode: 'sandbox', hints: 2},
     {id: 'magnifying-glass', module: 'optics', sim: 'lens', mode: 'sandbox', params: {focal: 0.6, dobj: 0.4}, hints: 2},
+    {id: 'prism-dispersion', module: 'optics', sim: 'prism', mode: 'sandbox', hints: 2},
+    {id: 'human-eye', module: 'optics', sim: 'eye', mode: 'sandbox', hints: 2},
     {id: 'lab-laser-divergence', module: 'optics', sim: 'laser', mode: 'lab', hints: 2},
     {id: 'photoelectric-effect', module: 'quantum', sim: 'photo', mode: 'sandbox', hints: 2},
     {id: 'hydrogen-spectrum', module: 'quantum', sim: 'bohr', mode: 'sandbox', hints: 2},
+    {id: 'xray-tube', module: 'quantum', sim: 'xray', mode: 'sandbox', hints: 2},
+    {id: 'laser-emission', module: 'quantum', sim: 'laser', mode: 'sandbox', hints: 2},
+    {id: 'binding-energy', module: 'nuclear', sim: 'binding', mode: 'sandbox', hints: 2},
     {id: 'half-life', module: 'nuclear', sim: 'decay', mode: 'sandbox', hints: 2},
     {id: 'half-life-prediction', module: 'nuclear', sim: 'decay', mode: 'poe', params: {T12: 2},
         poe: {options: 3, answer: 2}, hints: 1},
@@ -183,6 +188,7 @@ export const PRESETS = [
     {id: 'kepler-laws', module: 'astro', sim: 'kepler', mode: 'sandbox', hints: 2},
     {id: 'solar-system-model', module: 'astro', sim: 'solar', mode: 'sandbox', hints: 2},
     {id: 'hubble-law', module: 'astro', sim: 'expansion', mode: 'sandbox', hints: 2},
+    {id: 'hr-diagram', module: 'astro', sim: 'hr', mode: 'sandbox', hints: 2},
 ];
 
 /**

@@ -164,5 +164,111 @@ const bohr = {
     },
 };
 
+/**
+ * X-ray tube (Duane-Hunt law): shortest wavelength and highest photon energy from anode voltage.
+ *
+ * @param {{Ux: number, Ix: number}} p anode voltage in kV, tube current in mA
+ * @returns {{Emax: number, lambdamin: number, Px: number}} max energy in keV, cutoff wavelength in pm, beam power in W
+ */
+export const xrayTube = (p) => ({
+    Emax: p.Ux,
+    lambdamin: (HC / p.Ux),
+    Px: p.Ux * p.Ix,
+});
+
+const xray = {
+    params: [
+        range('Ux', 10, 150, 5, 60, 'kV'),
+        range('Ix', 1, 20, 1, 5, 'mA'),
+    ],
+    world: () => ({xmin: 0, xmax: 12, ymin: 0, ymax: 6}),
+    init: () => ({t: 0}),
+    values: (s, p) => xrayTube(p),
+    readouts: [{id: 'Emax', unit: 'keV'}, {id: 'lambdamin', unit: 'pm'}, {id: 'Px', unit: 'W'}],
+    graphs: [],
+    draw: (ctx, view, s, p, v) => {
+        // Glass tube, cathode on left, angled tungsten anode in middle, continuous X-ray spectrum on right.
+        ctx.save();
+        ctx.strokeStyle = COLORS.muted;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(view.X(0.4), view.Y(4.6), view.S(5.2), view.S(3.2));
+        ctx.restore();
+        line(ctx, [view.X(0.9), view.Y(3.4), view.X(0.9), view.Y(2.6)], COLORS.acceleration, 3);
+        line(ctx, [view.X(4.4), view.Y(2.3), view.X(5.1), view.Y(3.7)], '#607d8b', 5);
+        const rays = Math.max(2, Math.round(p.Ix / 4));
+        for (let i = 0; i < rays; i++) {
+            const y = 3.2 - 0.12 * i;
+            arrow(ctx, view.X(1.1), view.Y(y), view.X(4.5), view.Y(y), COLORS.potential);
+        }
+        arrow(ctx, view.X(4.7), view.Y(2.8), view.X(5.8), view.Y(1.2), COLORS.velocity);
+        // Bremsstrahlung spectrum: intensity vs wavelength (0 .. 150 pm).
+        const x0 = 6.6;
+        const y0 = 1.1;
+        const w = 4.9;
+        const h = 4.0;
+        line(ctx, [view.X(x0), view.Y(y0 + h), view.X(x0), view.Y(y0), view.X(x0 + w), view.Y(y0)], COLORS.ink, 1.5);
+        const pts = [];
+        for (let pm = 5; pm <= 150; pm += 2) {
+            const inten = pm > v.lambdamin ? (p.Ix / 20) * (p.Ux / 150) * ((pm - v.lambdamin) / (pm * pm)) * 600 : 0;
+            pts.push(view.X(x0 + w * pm / 150), view.Y(y0 + Math.min(h * 0.92, inten)));
+        }
+        line(ctx, pts, COLORS.velocity, 2);
+        const cutX = x0 + w * Math.min(v.lambdamin, 150) / 150;
+        line(ctx, [view.X(cutX), view.Y(y0), view.X(cutX), view.Y(y0 + h * 0.6)], COLORS.acceleration, 1.5, [4, 3]);
+        label(ctx, `λmin = ${formatNumber(v.lambdamin, 3)} pm`, view.X(x0 + w), view.Y(y0 + h), {align: 'right', size: 11});
+        label(ctx, 'λ (pm)', view.X(x0 + w), view.Y(0.55), {align: 'right', size: 10});
+    },
+};
+
+/**
+ * Laser cavity: population inversion and stimulated emission threshold.
+ *
+ * @param {{pump: number, reflect: number}} p pump power (%), output mirror reflectivity (%)
+ * @returns {{N2: number, N1: number, gain: number, lasing: boolean}}
+ */
+export const laserState = (p) => {
+    const N2 = Math.round(p.pump);
+    const N1 = 100 - N2;
+    const inv = Math.max(0, N2 - N1) / 50;
+    const loss = (100 - p.reflect) / 50;
+    const gain = inv > loss ? (inv - loss) * 100 : 0;
+    return {N2, N1, gain, lasing: gain > 0};
+};
+
+const laser = {
+    params: [
+        range('pump', 0, 100, 2, 70, '%'),
+        range('reflect', 50, 99, 1, 90, '%'),
+    ],
+    world: () => ({xmin: 0, xmax: 12, ymin: 0, ymax: 6}),
+    init: () => ({t: 0}),
+    values: (s, p) => laserState(p),
+    readouts: [{id: 'N2', unit: '%', whole: true}, {id: 'N1', unit: '%', whole: true}, {id: 'gain', unit: '%'}],
+    graphs: [],
+    statuses: ['status_lasing', 'status_below_threshold'],
+    status: (s, p) => (laserState(p).lasing ? 'status_lasing' : 'status_below_threshold'),
+    draw: (ctx, view, s, p, v) => {
+        // Resonant cavity between full mirror (x=1) and partial mirror (x=8), coherent beam leaving to x=11.5.
+        line(ctx, [view.X(1), view.Y(1.4), view.X(1), view.Y(4.6)], COLORS.ink, 5);
+        line(ctx, [view.X(8), view.Y(1.4), view.X(8), view.Y(4.6)], COLORS.velocity, 3, [6, 3]);
+        ctx.save();
+        ctx.fillStyle = v.lasing ? 'rgba(229, 57, 53, 0.14)' : 'rgba(144, 164, 174, 0.12)';
+        ctx.fillRect(view.X(1.2), view.Y(4.4), view.S(6.6), view.S(2.8));
+        ctx.restore();
+        for (let i = 0; i < 16; i++) {
+            const x = 1.6 + (i % 8) * 0.8;
+            const y = 3.8 - Math.floor(i / 8) * 1.4;
+            const excited = (i / 16) * 100 < v.N2;
+            disc(ctx, view.X(x), view.Y(y), 6, excited ? COLORS.acceleration : COLORS.muted);
+        }
+        if (v.lasing) {
+            const beamW = 2 + 4 * Math.min(1, v.gain / 80);
+            line(ctx, [view.X(1.1), view.Y(3), view.X(11.6), view.Y(3)], '#e53935', beamW);
+        }
+        label(ctx, `N₂ = ${v.N2}%`, view.X(1.2), view.Y(5.1), {size: 11, color: COLORS.acceleration});
+        label(ctx, `N₁ = ${v.N1}%`, view.X(4.5), view.Y(5.1), {size: 11, color: COLORS.muted});
+    },
+};
+
 /** The simulations of the module, by id; the first is the default. */
-export const SIMS = {photo, bohr};
+export const SIMS = {photo, bohr, xray, laser};

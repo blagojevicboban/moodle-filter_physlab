@@ -313,5 +313,151 @@ const laser = {
     },
 };
 
+/** Cauchy coefficients (n = A + B / lambda^2, lambda in um) for crown and flint glass. */
+export const GLASS = {
+    crown: {A: 1.5046, B: 0.00420},
+    flint: {A: 1.6050, B: 0.01340},
+};
+
+/**
+ * Deviation of a ray of wavelength nm through a prism of apex angle (degrees) and incidence angle (degrees).
+ *
+ * @param {number} apex degrees
+ * @param {number} incidence degrees
+ * @param {number} n refractive index
+ * @returns {number} deviation in degrees (NaN on total internal reflection at second face)
+ */
+const prismDeviation = (apex, incidence, n) => {
+    const r1 = Math.asin(Math.sin(deg(incidence)) / n);
+    const r2 = deg(apex) - r1;
+    const sinI2 = n * Math.sin(r2);
+    if (Math.abs(sinI2) > 1) {
+        return NaN;
+    }
+    const i2 = Math.asin(sinI2);
+    return incidence + i2 * 180 / Math.PI - apex;
+};
+
+/**
+ * Dispersion of white light through a glass prism.
+ *
+ * @param {{glass: string, apex: number, incidence: number}} p
+ * @returns {{devRed: number, devViolet: number, spread: number}}
+ */
+export const prismDispersion = (p) => {
+    const g = GLASS[p.glass];
+    const nRed = g.A + g.B / (0.656 * 0.656);
+    const nViolet = g.A + g.B / (0.405 * 0.405);
+    const devRed = prismDeviation(p.apex, p.incidence, nRed);
+    const devViolet = prismDeviation(p.apex, p.incidence, nViolet);
+    return {devRed, devViolet, spread: devViolet - devRed};
+};
+
+const prism = {
+    params: [
+        select('glass', ['crown', 'flint'], 'flint'),
+        range('apex', 30, 70, 2, 60, '°'),
+        range('incidence', 25, 75, 1, 50, '°'),
+    ],
+    world: () => ({xmin: -3, xmax: 5, ymin: -2.2, ymax: 2.2}),
+    init: () => ({t: 0}),
+    values: (s, p) => prismDispersion(p),
+    readouts: [{id: 'devRed', unit: '°'}, {id: 'devViolet', unit: '°'}, {id: 'spread', unit: '°'}],
+    graphs: [],
+    draw: (ctx, view, s, p, v) => {
+        const half = deg(p.apex / 2);
+        const h = 2.6;
+        const base = h * Math.tan(half);
+        ctx.save();
+        ctx.fillStyle = 'rgba(144, 202, 249, 0.25)';
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(view.X(0), view.Y(1.3));
+        ctx.lineTo(view.X(-base), view.Y(-1.3));
+        ctx.lineTo(view.X(base), view.Y(-1.3));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        // Incoming white beam hitting the left face.
+        const hitX = -base * 0.45;
+        const hitY = 0.13;
+        const inAng = deg(p.incidence) - half;
+        line(ctx, [view.X(hitX - 2.2 * Math.cos(inAng)), view.Y(hitY - 2.2 * Math.sin(inAng)),
+            view.X(hitX), view.Y(hitY)], COLORS.ink, 3);
+        const colors = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'];
+        if (Number.isFinite(v.devRed) && Number.isFinite(v.devViolet)) {
+            const exitX = base * 0.48;
+            const exitY = -0.05;
+            colors.forEach((col, idx) => {
+                const frac = idx / (colors.length - 1);
+                const dev = v.devRed + frac * v.spread;
+                const outAng = inAng - deg(dev);
+                line(ctx, [view.X(hitX), view.Y(hitY), view.X(exitX), view.Y(exitY - 0.18 * frac)], col, 1.5);
+                line(ctx, [view.X(exitX), view.Y(exitY - 0.18 * frac),
+                    view.X(exitX + 3.4 * Math.cos(outAng)), view.Y(exitY - 0.18 * frac + 3.4 * Math.sin(outAng))], col, 2.2);
+            });
+        }
+        label(ctx, `Δδ = ${formatNumber(v.spread, 3)}°`, view.X(4.6), view.Y(1.8), {align: 'right', size: 12});
+    },
+};
+
+/** Refractive error of the eye in dioptres (myopia: too strong, hyperopia: too weak). */
+export const VISION_ERROR = {normal: 0, myopia: 2.5, hyperopia: -2.0};
+
+/**
+ * Optical model of the human eye with an optional corrective lens.
+ *
+ * @param {{vision: string, diopter: number, dobj: number}} p
+ * @returns {{Pnet: number, focusShift: number, sharp: boolean}} net error in D, focus shift from retina in mm
+ */
+export const eyeModel = (p) => {
+    const Pnet = VISION_ERROR[p.vision] + p.diopter;
+    // A 1 D error shifts the focus by roughly 0.35 mm relative to the 24 mm eyeball.
+    const focusShift = -Pnet * 0.35;
+    return {Pnet, focusShift, sharp: Math.abs(Pnet) <= 0.25};
+};
+
+const eye = {
+    params: [
+        select('vision', ['normal', 'myopia', 'hyperopia'], 'myopia'),
+        range('diopter', -5, 5, 0.25, 0, 'D'),
+        range('dobj', 0.25, 5, 0.25, 2, 'm'),
+    ],
+    world: () => ({xmin: -4, xmax: 5, ymin: -2.4, ymax: 2.4}),
+    init: () => ({t: 0}),
+    values: (s, p) => eyeModel(p),
+    readouts: [{id: 'Pnet', unit: 'D'}, {id: 'focusShift', unit: 'mm'}],
+    graphs: [],
+    statuses: ['status_sharp', 'status_blurry'],
+    status: (s, p) => (eyeModel(p).sharp ? 'status_sharp' : 'status_blurry'),
+    draw: (ctx, view, s, p, v) => {
+        // Eyeball circle centered at x=2, radius 1.8; eye lens at x=0.3; retina at x=3.8.
+        ctx.save();
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(view.X(2), view.Y(0), view.S(1.8), 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(100, 181, 246, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(view.X(0.3), view.Y(0), view.S(0.22), view.S(0.75), 0, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        if (Math.abs(p.diopter) > 0.01) {
+            line(ctx, [view.X(-0.9), view.Y(-1.0), view.X(-0.9), view.Y(1.0)], COLORS.velocity, 3);
+            label(ctx, `${formatNumber(p.diopter, 2)} D`, view.X(-0.9), view.Y(1.35), {align: 'center', size: 11});
+        }
+        const fx = 3.8 + Math.max(-1.6, Math.min(1.1, v.focusShift * 0.7));
+        [-0.55, 0.55].forEach((y) => {
+            line(ctx, [view.X(-3.6), view.Y(y), view.X(0.3), view.Y(y), view.X(fx), view.Y(0)], COLORS.acceleration, 2);
+        });
+        disc(ctx, view.X(fx), view.Y(0), 4.5, v.sharp ? COLORS.velocity : COLORS.acceleration);
+        label(ctx, 'Retina', view.X(3.8), view.Y(-2.05), {align: 'center', size: 10});
+    },
+};
+
 /** The simulations of the module, by id; the first is the default. */
-export const SIMS = {refraction, mirror, lens, laser};
+export const SIMS = {refraction, mirror, lens, laser, prism, eye};

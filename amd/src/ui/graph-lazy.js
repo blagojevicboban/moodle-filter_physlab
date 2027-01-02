@@ -79,12 +79,104 @@ export const range = (values, withZero = true) => {
 };
 
 /**
+ * Find the point in a series closest in x to targetX.
+ *
+ * @param {number[][]} points
+ * @param {number} targetX
+ * @returns {number[]|null}
+ */
+export const nearestPoint = (points, targetX) => {
+    let best = null;
+    let bestDist = Infinity;
+    for (let i = 0; i < points.length; i++) {
+        const [x, y] = points[i];
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+            continue;
+        }
+        const d = Math.abs(x - targetX);
+        if (d < bestDist) {
+            bestDist = d;
+            best = [x, y];
+        }
+    }
+    return best;
+};
+
+/**
+ * Draw an interactive crosshair and coordinate readout at cursorX.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {{left: number, right: number, top: number, bottom: number, width: number, height: number,
+ *     xr: {min: number, max: number}, toX: Function, toY: Function}} layout
+ * @param {{series: {label: string, points: number[][]}[], dark?: boolean, cursorX?: number}} graph
+ * @param {string[]} palette
+ */
+const drawCursor = (ctx, layout, graph, palette) => {
+    const cx = graph.cursorX;
+    if (!Number.isFinite(cx) || cx < layout.left || cx > layout.width - layout.right) {
+        return;
+    }
+    const plotW = layout.width - layout.left - layout.right;
+    const xVal = layout.xr.min + (cx - layout.left) / plotW * (layout.xr.max - layout.xr.min);
+    const hits = [];
+    graph.series.forEach((series, i) => {
+        const pt = nearestPoint(series.points, xVal);
+        if (pt) {
+            hits.push({label: series.label, x: pt[0], y: pt[1], color: palette[i % palette.length]});
+        }
+    });
+    if (!hits.length) {
+        return;
+    }
+    ctx.save();
+    ctx.strokeStyle = COLORS.muted;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cx, layout.top);
+    ctx.lineTo(cx, layout.height - layout.bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    hits.forEach((h) => {
+        ctx.fillStyle = h.color;
+        ctx.beginPath();
+        ctx.arc(layout.toX(h.x), layout.toY(h.y), 4.5, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = graph.dark ? '#0d1117' : '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+    });
+
+    ctx.font = '11px sans-serif';
+    const lines = [`x = ${formatNumber(hits[0].x, 3)}`, ...hits.map((h) => `${h.label}: ${formatNumber(h.y, 3)}`)];
+    const pad = 6;
+    const lineH = 14;
+    const boxW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + pad * 2;
+    const boxH = lines.length * lineH + pad * 2 - 2;
+    const bx = cx + 10 + boxW > layout.width - layout.right ? Math.max(layout.left + 2, cx - 10 - boxW) : cx + 10;
+    const by = layout.top + 4;
+    ctx.fillStyle = graph.dark ? 'rgba(22, 27, 34, 0.92)' : 'rgba(255, 255, 255, 0.94)';
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.strokeRect(bx, by, boxW, boxH);
+    ctx.textAlign = 'left';
+    lines.forEach((txt, idx) => {
+        ctx.fillStyle = idx === 0 ? COLORS.ink : hits[idx - 1].color;
+        ctx.fillText(txt, bx + pad, by + pad + 10 + idx * lineH);
+    });
+    ctx.restore();
+};
+
+/**
  * Draw a graph.
  *
  * @param {CanvasRenderingContext2D} ctx
  * @param {number} width CSS pixels
  * @param {number} height CSS pixels
- * @param {{xLabel: string, series: {label: string, points: number[][], dots?: boolean}[], xMax?: number, yZero?: boolean}} graph
+ * @param {{xLabel: string, series: {label: string, points: number[][], dots?: boolean}[], xMax?: number, yZero?: boolean,
+ *     dark?: boolean, cursorX?: number}} graph
  *     points are [x, y] pairs; a series with dots is drawn as points, the others as lines
  */
 export const drawGraph = (ctx, width, height, graph) => {
@@ -163,4 +255,5 @@ export const drawGraph = (ctx, width, height, graph) => {
         legendX += ctx.measureText(series.label).width + 14;
     });
     ctx.restore();
+    drawCursor(ctx, {left, right, top, bottom, width, height, xr, toX, toY}, graph, palette);
 };

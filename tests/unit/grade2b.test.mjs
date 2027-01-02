@@ -21,10 +21,11 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SIMS as optics, refract, thinImage, spotDiameter, LASER} from '../../amd/src/modules/optics-lazy.js';
-import {photoeffect, hydrogenLine, WORK} from '../../amd/src/modules/quantum-lazy.js';
-import {sampleAt, decayTime, shielding, GRID} from '../../amd/src/modules/nuclear-lazy.js';
-import {orbit, solarModel, hubble} from '../../amd/src/modules/astro-lazy.js';
+import {SIMS as optics, refract, thinImage, spotDiameter, LASER, prismDispersion, eyeModel} from '../../amd/src/modules/optics-lazy.js';
+import {photoeffect, hydrogenLine, WORK, xrayTube, laserState} from '../../amd/src/modules/quantum-lazy.js';
+import {sampleAt, decayTime, shielding, GRID, bindingEnergy} from '../../amd/src/modules/nuclear-lazy.js';
+import {orbit, solarModel, hubble, hrStar} from '../../amd/src/modules/astro-lazy.js';
+import {nearestPoint} from '../../amd/src/ui/graph-lazy.js';
 import {createRng} from '../../amd/src/engine/noise-lazy.js';
 import {linearFit} from '../../amd/src/engine/fit-lazy.js';
 
@@ -137,4 +138,54 @@ test('Solar System model and Hubble: the Earth in a 10 cm Sun and a galaxy at 50
     assert.equal(galaxy.v, 35000);
     assert.ok(near(galaxy.z, 35000 / 299792.458));
     assert.ok(Math.abs(hubble({H0: 70, gdist: 10}).age - 13.97) < 0.01);
+});
+
+test('X-ray tube: Duane-Hunt cutoff wavelength scales as 1/U and beam power is U*I', () => {
+    const lo = xrayTube({Ux: 50, Ix: 4});
+    const hi = xrayTube({Ux: 100, Ix: 4});
+    assert.ok(near(lo.lambdamin, 1239.84 / 50, 1e-6));
+    assert.ok(near(hi.lambdamin, lo.lambdamin / 2, 1e-6));
+    assert.equal(lo.Px, 200);
+});
+
+test('laser: population inversion above cavity losses crosses lasing threshold', () => {
+    assert.equal(laserState({pump: 40, reflect: 95}).lasing, false);
+    assert.equal(laserState({pump: 75, reflect: 95}).lasing, true);
+    assert.ok(laserState({pump: 80, reflect: 95}).gain > laserState({pump: 80, reflect: 70}).gain);
+});
+
+test('binding energy: Fe-56 has higher Eb/A than H-2 and U-235', () => {
+    const fe = bindingEnergy({nuclide: 'fe56'});
+    const h2 = bindingEnergy({nuclide: 'h2'});
+    const u = bindingEnergy({nuclide: 'u235'});
+    assert.equal(fe.Z, 26);
+    assert.equal(fe.N, 30);
+    assert.ok(fe.EbA > h2.EbA && fe.EbA > u.EbA);
+    assert.ok(fe.EbA > 8.7 && fe.EbA < 8.9);
+});
+
+test('prism dispersion: violet bends more than red and flint disperses more than crown', () => {
+    const flint = prismDispersion({glass: 'flint', apex: 60, incidence: 50});
+    const crown = prismDispersion({glass: 'crown', apex: 60, incidence: 50});
+    assert.ok(flint.devViolet > flint.devRed);
+    assert.ok(flint.spread > crown.spread);
+});
+
+test('human eye: negative dioptre corrects myopia, positive corrects hyperopia', () => {
+    assert.equal(eyeModel({vision: 'myopia', diopter: 0, dobj: 2}).sharp, false);
+    assert.equal(eyeModel({vision: 'myopia', diopter: -2.5, dobj: 2}).sharp, true);
+    assert.equal(eyeModel({vision: 'hyperopia', diopter: 2.0, dobj: 2}).sharp, true);
+});
+
+test('HR diagram: Sun has R=1 R_sun, Betelgeuse is huge and Sirius B is tiny', () => {
+    assert.ok(near(hrStar({star: 'sun'}).Rstar, 1, 1e-4));
+    assert.ok(hrStar({star: 'betelgeuse'}).Rstar > 500);
+    assert.ok(hrStar({star: 'siriusb'}).Rstar < 0.02);
+});
+
+test('nearestPoint finds the closest finite point in x', () => {
+    const pts = [[0, 1], [1, 3], [2, 5], [3, NaN]];
+    assert.deepEqual(nearestPoint(pts, 1.2), [1, 3]);
+    assert.deepEqual(nearestPoint(pts, 2.9), [2, 5]);
+    assert.equal(nearestPoint([], 1), null);
 });

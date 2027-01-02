@@ -128,5 +128,74 @@ const shield = {
     },
 };
 
+/** Reference nuclides: Z, A, atomic/nuclear mass in u (simplified nuclear masses). */
+export const NUCLIDES = {
+    h2: {Z: 1, A: 2, Eb: 2.225, label: '²H'},
+    he4: {Z: 2, A: 4, Eb: 28.296, label: '⁴He'},
+    c12: {Z: 6, A: 12, Eb: 92.162, label: '¹²C'},
+    o16: {Z: 8, A: 16, Eb: 127.619, label: '¹⁶O'},
+    fe56: {Z: 26, A: 56, Eb: 492.254, label: '⁵⁶Fe'},
+    kr92: {Z: 36, A: 92, Eb: 783.18, label: '⁹²Kr'},
+    ba141: {Z: 56, A: 141, Eb: 1173.98, label: '¹⁴¹Ba'},
+    u235: {Z: 92, A: 235, Eb: 1783.87, label: '²³⁵U'},
+    u238: {Z: 92, A: 238, Eb: 1801.69, label: '²³⁸U'},
+};
+
+/** Energy equivalent of 1 atomic mass unit in MeV. */
+export const MEV_PER_U = 931.494;
+
+/**
+ * Mass defect and binding energy per nucleon for a nuclide.
+ *
+ * @param {{nuclide: string}} p
+ * @returns {{Z: number, N: number, dm: number, Eb: number, EbA: number}}
+ */
+export const bindingEnergy = (p) => {
+    const n = NUCLIDES[p.nuclide];
+    return {
+        Z: n.Z,
+        N: n.A - n.Z,
+        dm: n.Eb / MEV_PER_U,
+        Eb: n.Eb,
+        EbA: n.Eb / n.A,
+    };
+};
+
+const binding = {
+    params: [
+        select('nuclide', Object.keys(NUCLIDES), 'fe56'),
+    ],
+    world: () => ({xmin: 0, xmax: 12, ymin: 0, ymax: 6}),
+    init: () => ({t: 0}),
+    values: (s, p) => bindingEnergy(p),
+    readouts: [{id: 'Z', unit: '', whole: true}, {id: 'N', unit: '', whole: true}, {id: 'dm', unit: 'u'},
+        {id: 'Eb', unit: 'MeV'}, {id: 'EbA', unit: 'MeV'}],
+    graphs: [],
+    draw: (ctx, view, s, p) => {
+        const x0 = 1.2;
+        const y0 = 0.9;
+        const w = 10.2;
+        const h = 4.4;
+        line(ctx, [view.X(x0), view.Y(y0 + h), view.X(x0), view.Y(y0), view.X(x0 + w), view.Y(y0)], COLORS.ink, 1.5);
+        const list = Object.entries(NUCLIDES);
+        const pts = [];
+        list.forEach(([, n]) => {
+            pts.push(view.X(x0 + w * n.A / 250), view.Y(y0 + h * (n.Eb / n.A) / 9.5));
+        });
+        line(ctx, pts, COLORS.velocity, 2);
+        list.forEach(([id, n]) => {
+            const px = view.X(x0 + w * n.A / 250);
+            const py = view.Y(y0 + h * (n.Eb / n.A) / 9.5);
+            const sel = id === p.nuclide;
+            disc(ctx, px, py, sel ? 7 : 4, sel ? COLORS.acceleration : COLORS.body);
+            if (sel || id === 'he4' || id === 'fe56' || id === 'u235') {
+                label(ctx, n.label, px, py - 10, {align: 'center', size: sel ? 12 : 10, bold: sel});
+            }
+        });
+        label(ctx, 'A', view.X(x0 + w), view.Y(0.45), {align: 'right', size: 11});
+        label(ctx, 'Eb/A (MeV)', view.X(x0 + 0.1), view.Y(y0 + h + 0.2), {size: 11});
+    },
+};
+
 /** The simulations of the module, by id; the first is the default. */
-export const SIMS = {decay, shield};
+export const SIMS = {decay, shield, binding};
